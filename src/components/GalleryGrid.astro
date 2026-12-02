@@ -1,0 +1,167 @@
+---
+/**
+ * Masonry gallery with category filters. Filters are inline chips on desktop and a bottom sheet on mobile.
+ * Each tile opens the lightbox. Blurred placeholders sit behind photos while they load.
+ */
+import Icon from "./Icon.astro";
+import { categoriesInUse, type GalleryPhoto } from "../data/gallery";
+
+interface Props {
+  items: GalleryPhoto[];
+  filters?: boolean;
+  /** Preview mode: fixed count, no filters. */
+  limit?: number;
+  /** Smaller tiles (home page preview). */
+  compact?: boolean;
+}
+const { items, filters = false, limit, compact = false } = Astro.props;
+const list = limit ? items.slice(0, limit) : items;
+const sizes = "(min-width: 1280px) 400px, (min-width: 1024px) 31vw, (min-width: 640px) 46vw, 92vw";
+---
+
+<div class:list={["gal", { "gal--compact": compact }]} data-gallery-root>
+  {
+    filters && categoriesInUse.length > 1 && (
+      <div class="gal__filters">
+        <ul class="chips gal__chips" role="list" aria-label="Filter photos by category">
+          <li><button class="chip" type="button" aria-pressed="true" data-filter="all">All<span class="chip__count">{items.length}</span></button></li>
+          {categoriesInUse.map((c) => (
+            <li><button class="chip" type="button" aria-pressed="false" data-filter={c.slug}>{c.label}<span class="chip__count">{c.count}</span></button></li>
+          ))}
+        </ul>
+        <button class="btn btn--secondary btn--sm gal__filter-btn" type="button" data-sheet-open="gallery-filter-sheet" aria-haspopup="dialog" aria-controls="gallery-filter-sheet">
+          <Icon name="filter" />Filter<span class="gal__current" data-current-filter>All</span>
+        </button>
+        <p class="gal__status" role="status" aria-live="polite" data-gallery-status></p>
+      </div>
+    )
+  }
+
+  <ul class="gal__grid" role="list" data-gallery>
+    {
+      list.map((g, i) => (
+        <li class="gal__item" data-category={g.category}>
+          <figure>
+            <button
+              type="button"
+              class="gal__open"
+              data-full={g.full}
+              data-caption={g.caption}
+              data-alt={g.alt}
+              style={`aspect-ratio: ${g.width} / ${g.height}; ${g.blur ? `background-image:url(${g.blur})` : ""}`}
+            >
+              <picture>
+                {g.avif && <source type="image/avif" srcset={g.avif} sizes={sizes} />}
+                <img
+                  srcset={g.webp}
+                  src={g.webp.split(" ")[0]}
+                  sizes={sizes}
+                  alt={g.alt}
+                  width={g.width}
+                  height={g.height}
+                  loading={i < 3 ? "eager" : "lazy"}
+                  decoding="async"
+                  onload="this.classList.add('is-loaded')"
+                  onerror="this.closest('.gal__open').classList.add('is-broken')"
+                />
+              </picture>
+              <span class="gal__zoom" aria-hidden="true"><Icon name="plus" /></span>
+              <span class="visually-hidden">Open larger photo</span>
+            </button>
+            <figcaption>{g.caption}</figcaption>
+          </figure>
+        </li>
+      ))
+    }
+  </ul>
+  <div class="state gal__empty" hidden data-gallery-empty>
+    <Icon name="image" />
+    <h3>No photos in this category yet</h3>
+    <p>Choose another category or show all photos.</p>
+    <button class="btn btn--secondary btn--sm" type="button" data-filter="all">Show all photos</button>
+  </div>
+
+  {
+    filters && categoriesInUse.length > 1 && (
+      <dialog class="dialog sheet" id="gallery-filter-sheet" aria-labelledby="gfs-h" data-sheet>
+        <div class="sheet__panel" data-sheet-panel>
+          <button class="sheet__grip" type="button" data-sheet-grip aria-label="Close" />
+          <div class="sheet__head">
+            <h2 id="gfs-h">Filter photos</h2>
+            <button class="btn btn--icon btn--secondary" type="button" data-sheet-close aria-label="Close"><Icon name="close" /></button>
+          </div>
+          <ul class="chips" role="list">
+            <li><button class="chip" type="button" aria-pressed="true" data-filter="all" data-sheet-close>All<span class="chip__count">{items.length}</span></button></li>
+            {categoriesInUse.map((c) => (
+              <li><button class="chip" type="button" aria-pressed="false" data-filter={c.slug} data-sheet-close>{c.label}<span class="chip__count">{c.count}</span></button></li>
+            ))}
+          </ul>
+        </div>
+      </dialog>
+    )
+  }
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-gallery-root]").forEach((root) => {
+    const items = Array.from(root.querySelectorAll<HTMLElement>(".gal__item"));
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-filter]"));
+    const status = root.querySelector<HTMLElement>("[data-gallery-status]");
+    const current = root.querySelector<HTMLElement>("[data-current-filter]");
+    const empty = root.querySelector<HTMLElement>("[data-gallery-empty]");
+    const apply = (cat: string, label: string): void => {
+      let shown = 0;
+      items.forEach((it) => {
+        const on = cat === "all" || it.dataset.category === cat;
+        it.hidden = !on;
+        if (on) shown++;
+      });
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === cat)));
+      if (current) current.textContent = label;
+      if (status) status.textContent = `Showing ${shown} photo${shown === 1 ? "" : "s"}${cat === "all" ? "" : ` in ${label}`}.`;
+      if (empty) empty.hidden = shown > 0;
+      const url = new URL(location.href);
+      if (cat === "all") url.searchParams.delete("c"); else url.searchParams.set("c", cat);
+      history.replaceState(history.state, "", url);
+    };
+    buttons.forEach((b) => b.addEventListener("click", () => apply(b.dataset.filter ?? "all", b.firstChild?.textContent?.trim() ?? "All")));
+    const initial = new URLSearchParams(location.search).get("c");
+    const match = buttons.find((b) => b.dataset.filter === initial);
+    if (match) apply(initial!, match.firstChild?.textContent?.trim() ?? "");
+  });
+</script>
+
+<style>
+  .gal__filters { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-block-end: 1.75rem; }
+  .gal__filter-btn { display: none; }
+  .gal__current { color: var(--fg-muted); font-weight: 500; margin-inline-start: 0.15rem; }
+  .gal__current::before { content: "· "; }
+  .gal__status { margin: 0; font-size: var(--t-sm); color: var(--fg-muted); }
+  @media (max-width: 767px) {
+    .gal__chips { display: none; }
+    .gal__filter-btn { display: inline-flex; }
+  }
+  .gal__grid { columns: 3 300px; column-gap: 1rem; list-style: none; margin: 0; padding: 0; }
+  .gal--compact .gal__grid { columns: 4 220px; }
+  .gal__item { break-inside: avoid; margin-block-end: 1.25rem; }
+  .gal__item[hidden] { display: none; }
+  figure { margin: 0; }
+  .gal__open {
+    position: relative; display: block; inline-size: 100%; padding: 0; border: 0; cursor: zoom-in; overflow: hidden;
+    border-radius: var(--r-md); background-color: var(--surface-alt); background-size: cover; background-position: center;
+  }
+  .gal__open img { inline-size: 100%; block-size: 100%; object-fit: cover; opacity: 0; transition: opacity var(--d-slow) var(--ease), scale var(--d-slow) var(--ease); }
+  .gal__open img:global(.is-loaded) { opacity: 1; }
+  :global(html:not(.js)) .gal__open img { opacity: 1; }
+  .gal__open:global(.is-broken)::after { content: "Photo unavailable"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--fg-muted); font-size: var(--t-sm); }
+  .gal__zoom {
+    position: absolute; inset-block-end: 0.75rem; inset-inline-end: 0.75rem; inline-size: 40px; block-size: 40px; border-radius: 50%;
+    display: grid; place-items: center; background: rgb(5 11 22 / 0.65); color: var(--white); opacity: 0; transition: opacity var(--d-base);
+  }
+  .gal__zoom :global(svg) { inline-size: 20px; block-size: 20px; }
+  @media (hover: hover) {
+    .gal__open:hover img { scale: 1.04; }
+    .gal__open:hover .gal__zoom, .gal__open:focus-visible .gal__zoom { opacity: 1; }
+  }
+  figcaption { font-size: var(--t-sm); color: var(--fg-muted); padding-block-start: 0.55rem; line-height: 1.4; }
+</style>

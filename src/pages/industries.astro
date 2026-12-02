@@ -1,0 +1,74 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import Icon from "../components/Icon.astro";
+import CtaBand from "../components/CtaBand.astro";
+import { industries } from "../data/industries";
+import { services } from "../data/services";
+import { projects } from "../data/projects";
+import { unsplash, srcset } from "../data/stock";
+
+const crumbs = [{ label: "Industries", href: "/industries/" }];
+---
+
+<Base title="Industries and vessel types" description="Tankers, bulk carriers, container ships, offshore vessels, tugs and workboats, passenger vessels and yachts." crumbs={crumbs} appTitle="Industries">
+  <PageHero title="Industries and vessel types" intro="Each type of vessel brings its own risks, schedules and rules. Here is how we plan for each." crumbs={crumbs}>
+    <ul class="chips ind-jump" role="list">
+      {industries.map((i) => <li><a class="chip ind-jump__chip" href={`#${i.slug}`}><Icon name={i.icon} />{i.title}</a></li>)}
+    </ul>
+  </PageHero>
+
+  {
+    industries.map((ind, idx) => {
+      const svc = services.filter((s) => s.vessels.includes(ind.slug));
+      const proj = projects.filter((p) => p.vessel === ind.slug);
+      return (
+        <section class:list={["section ind", { "section--alt": idx % 2 === 1 }]} id={ind.slug} aria-labelledby={`${ind.slug}-h`}>
+          <div class:list={["page ind__grid", { "ind__grid--flip": idx % 2 === 1 }]}>
+            <img
+              src={unsplash(ind.image.id, 1000, 700)}
+              srcset={srcset(ind.image.id, [500, 1000, 1400], 10 / 7)}
+              sizes="(min-width: 1024px) 45vw, 92vw"
+              alt={ind.image.alt}
+              width="1000"
+              height="700"
+              loading={idx === 0 ? "eager" : "lazy"}
+              decoding="async"
+              data-reveal
+            />
+            <div data-reveal style="--i:1">
+              <p class="ind__type"><Icon name={ind.icon} />Vessel type</p>
+              <h2 id={`${ind.slug}-h`}>{ind.title}</h2>
+              <p class="lead">{ind.text}</p>
+              <h3>What these vessels usually need</h3>
+              <ul class="ind__needs">{ind.needs.map((n) => <li><Icon name="check" />{n}</li>)}</ul>
+              <h3>Services for {ind.title.toLowerCase()}</h3>
+              <ul class="chips">{svc.map((s) => <li><a class="chip" href={`/services/${s.slug}/`}><Icon name={s.icon} />{s.short}</a></li>)}</ul>
+              {proj.length > 0 && <p class="ind__proj">See a project: {proj.map((p) => <a href={`/projects/${p.slug}/`}>{p.title}</a>)}</p>}
+            </div>
+          </div>
+        </section>
+      );
+    })
+  }
+
+  <CtaBand />
+</Base>
+
+<style>
+  .ind-jump { margin-block-start: 2.25rem; }
+  .ind-jump__chip { color: var(--white); border-color: rgb(255 255 255 / 0.3); }
+  .ind-jump__chip:hover { background: var(--white); color: var(--navy-900); }
+  .ind__grid { display: grid; gap: 2.5rem; align-items: center; }
+  @media (min-width: 1024px) { .ind__grid { grid-template-columns: 1fr 1fr; gap: 5rem; } .ind__grid--flip > img { order: 2; } }
+  .ind__grid > img { inline-size: 100%; aspect-ratio: 10 / 7; object-fit: cover; border-radius: var(--r-lg); box-shadow: var(--e-3); }
+  .ind__type { display: flex; align-items: center; gap: 0.5rem; color: var(--fg-muted); font-size: var(--t-sm); margin-block-end: 0.75rem; }
+  .ind__type :global(svg) { inline-size: 26px; block-size: 26px; color: var(--link-accent); }
+  .ind h2 { margin-block-end: 1rem; }
+  .ind h3 { font-family: var(--font-body); font-size: 1rem; font-weight: 600; margin: 1.75rem 0 0.75rem; }
+  .ind__needs { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+  .ind__needs li { display: flex; gap: 0.6rem; align-items: start; }
+  .ind__needs :global(svg) { inline-size: 20px; block-size: 20px; color: var(--success); flex: none; margin-block-start: 0.2rem; }
+  .ind__proj { margin: 1.5rem 0 0; font-size: var(--t-sm); color: var(--fg-muted); }
+  .ind__proj a { color: var(--fg); font-weight: 600; }
+</style>

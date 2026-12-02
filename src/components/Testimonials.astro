@@ -1,0 +1,99 @@
+---
+/** Testimonial carousel: scroll-snap track (swipe on touch), prev/next, autoplay that pauses on hover, focus or reduced motion. */
+import Icon from "./Icon.astro";
+import Placeholder from "./Placeholder.astro";
+import { testimonials } from "../data/company";
+---
+
+<div class="tcar" data-carousel aria-roledescription="carousel" aria-label="Client testimonials">
+  <div class="tcar__track" data-track tabindex="0">
+    {
+      testimonials.map((q, i) => (
+        <figure class="tcar__slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${testimonials.length}`}>
+          <Icon name="quote-mark" class="tcar__mark" />
+          <blockquote><p>{q.quote}</p></blockquote>
+          <figcaption>
+            <strong>{q.name}</strong>
+            <span>{q.role}</span>
+            {q.placeholder && <Placeholder note="Placeholder quote" />}
+          </figcaption>
+        </figure>
+      ))
+    }
+  </div>
+  <div class="tcar__controls">
+    <button class="btn btn--icon btn--secondary" type="button" data-prev aria-label="Previous testimonial"><Icon name="arrow-left" /></button>
+    <div class="tcar__dots" aria-hidden="true">{testimonials.map(() => <span></span>)}</div>
+    <button class="btn btn--icon btn--secondary" type="button" data-next aria-label="Next testimonial"><Icon name="arrow-right" /></button>
+    <button class="btn btn--icon btn--ghost" type="button" data-toggle aria-label="Pause automatic rotation"><Icon name="pause" /></button>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-carousel]").forEach((car) => {
+    const track = car.querySelector<HTMLElement>("[data-track]")!;
+    const slides = Array.from(track.children) as HTMLElement[];
+    const dots = Array.from(car.querySelectorAll<HTMLElement>(".tcar__dots span"));
+    const toggle = car.querySelector<HTMLButtonElement>("[data-toggle]")!;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let index = 0;
+    let playing = !reduce;
+    let timer = 0;
+
+    const go = (i: number): void => {
+      index = (i + slides.length) % slides.length;
+      track.scrollTo({ left: slides[index]!.offsetLeft - track.offsetLeft, behavior: reduce ? "auto" : "smooth" });
+    };
+    const sync = (): void => {
+      const center = track.scrollLeft + track.clientWidth / 2;
+      index = slides.reduce((best, s, i) => (Math.abs(s.offsetLeft - track.offsetLeft + s.clientWidth / 2 - center) < Math.abs(slides[best]!.offsetLeft - track.offsetLeft + slides[best]!.clientWidth / 2 - center) ? i : best), 0);
+      dots.forEach((d, i) => d.classList.toggle("is-on", i === index));
+    };
+    const schedule = (): void => {
+      clearInterval(timer);
+      if (playing) timer = window.setInterval(() => go(index + 1), 7000);
+    };
+    car.querySelector("[data-prev]")?.addEventListener("click", () => { go(index - 1); schedule(); });
+    car.querySelector("[data-next]")?.addEventListener("click", () => { go(index + 1); schedule(); });
+    toggle.addEventListener("click", () => {
+      playing = !playing;
+      toggle.setAttribute("aria-label", playing ? "Pause automatic rotation" : "Start automatic rotation");
+      toggle.innerHTML = playing
+        ? '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 5v14"/><path d="M16 5v14"/></svg>'
+        : '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>';
+      schedule();
+    });
+    if (reduce) toggle.hidden = true;
+    ["pointerenter", "focusin"].forEach((ev) => car.addEventListener(ev, () => clearInterval(timer)));
+    ["pointerleave", "focusout"].forEach((ev) => car.addEventListener(ev, schedule));
+    track.addEventListener("scroll", () => requestAnimationFrame(sync), { passive: true });
+    track.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { e.preventDefault(); go(index + 1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); go(index - 1); }
+    });
+    sync();
+    schedule();
+  });
+</script>
+
+<style>
+  .tcar__track {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 100%; gap: 1.25rem; overflow-x: auto;
+    scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; border-radius: var(--r-lg);
+  }
+  .tcar__track::-webkit-scrollbar { display: none; }
+  @media (min-width: 1024px) { .tcar__track { grid-auto-columns: calc((100% - 1.25rem) / 2); } }
+  .tcar__slide {
+    scroll-snap-align: start; margin: 0; padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); border-radius: var(--r-lg);
+    background: var(--surface-raised); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 1.25rem;
+  }
+  .tcar__slide :global(.tcar__mark) { inline-size: 40px; block-size: 40px; color: var(--accent); }
+  blockquote { margin: 0; }
+  blockquote p { font-family: var(--font-display); font-size: var(--t-lg); line-height: 1.35; color: var(--fg); margin: 0; }
+  figcaption { display: grid; gap: 0.15rem; margin-block-start: auto; justify-items: start; }
+  figcaption span { color: var(--fg-muted); font-size: var(--t-sm); }
+  .tcar__controls { display: flex; align-items: center; gap: 0.6rem; margin-block-start: 1.5rem; }
+  .tcar__dots { display: flex; gap: 6px; margin-inline: 0.5rem; }
+  .tcar__dots span { inline-size: 8px; block-size: 8px; border-radius: 4px; background: var(--line-strong); transition: inline-size var(--d-base) var(--ease), background-color var(--d-base); }
+  .tcar__dots span:global(.is-on) { inline-size: 24px; background: var(--accent); }
+</style>

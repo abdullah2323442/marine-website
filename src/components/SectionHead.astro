@@ -1,0 +1,22 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  id: string;
+  title: string;
+  text?: string;
+  link?: { href: string; label: string };
+  center?: boolean;
+  as?: "h2" | "h3";
+}
+const { id, title, text, link, center = false, as: Tag = "h2" } = Astro.props;
+---
+
+<div class:list={["section-head", { "section-head--center": center }]}>
+  <div class="section-head__text" data-reveal>
+    <Tag id={id}>{title}</Tag>
+    {text && <p>{text}</p>}
+    <slot />
+  </div>
+  {link && <a class="text-link" href={link.href}>{link.label}<Icon name="arrow-right" /></a>}
+</div>

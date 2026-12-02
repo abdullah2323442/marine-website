@@ -1,0 +1,11 @@
+---
+/** Marks content that still waits on the client. Visible in `astro dev` only (see showPlaceholders). */
+import { showPlaceholders } from "../site.config";
+
+interface Props {
+  note?: string;
+}
+const { note = "Placeholder" } = Astro.props;
+---
+
+{showPlaceholders && <span class="badge badge--placeholder" title="Listed in docs/content-todo.md">{note}</span>}

@@ -1,0 +1,20 @@
+---
+/** FAQ accordion on native <details>: keyboard and screen-reader support with no script. */
+interface Props {
+  items: { q: string; a: string }[];
+  /** Open the first item by default. */
+  openFirst?: boolean;
+}
+const { items, openFirst = false } = Astro.props;
+---
+
+<div class="accordion">
+  {
+    items.map((f, i) => (
+      <details open={openFirst && i === 0} name="faq">
+        <summary>{f.q}</summary>
+        <div class="accordion__body"><p>{f.a}</p></div>
+      </details>
+    ))
+  }
+</div>

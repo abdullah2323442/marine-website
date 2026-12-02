@@ -1,0 +1,37 @@
+---
+import Icon from "./Icon.astro";
+import type { Service } from "../data/services";
+import { unsplash, srcset } from "../data/stock";
+
+interface Props {
+  service: Service;
+  index?: number;
+}
+const { service: s, index = 0 } = Astro.props;
+---
+
+<a class="card svc-card" href={`/services/${s.slug}/`} data-reveal style={`--i:${index % 3}`}>
+  <div class="card__media">
+    <img
+      src={unsplash(s.image.id, 720, 480)}
+      srcset={srcset(s.image.id, [400, 720, 1080], 3 / 2)}
+      sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
+      alt=""
+      width="720"
+      height="480"
+      loading="lazy"
+      decoding="async"
+      style={`view-transition-name: svc-${s.slug}`}
+    />
+  </div>
+  <span class="card__icon"><Icon name={s.icon} /></span>
+  <div class="card__body">
+    <h3 class="card__title">{s.title}</h3>
+    <p class="card__text">{s.summary}</p>
+  </div>
+  <span class="card__arrow" aria-hidden="true"><Icon name="arrow-right" /></span>
+</a>
+
+<style>
+  .svc-card .card__body { padding-block-end: 4rem; }
+</style>

@@ -1,0 +1,188 @@
+---
+import "../styles/base.css";
+import "../styles/components.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import TabBar from "../components/TabBar.astro";
+import MoreSheet from "../components/MoreSheet.astro";
+import Icon from "../components/Icon.astro";
+import { site, whatsappLink, absoluteUrl, isPreview } from "../site.config";
+import { locales, defaultLocale, useStrings, type Locale } from "../i18n";
+import { organizationSchema, breadcrumbSchema, type Crumb } from "../lib/schema";
+
+interface Props {
+  /** Page title without the company name. Omit on the home page. */
+  title?: string;
+  description?: string;
+  /** Absolute or root-relative share image. */
+  image?: string;
+  /** Breadcrumb trail (excluding Home). Adds BreadcrumbList schema and the mobile back chevron. */
+  crumbs?: Crumb[];
+  /** Extra JSON-LD objects for this page. */
+  schema?: Record<string, unknown>[];
+  transparentHeader?: boolean;
+  noindex?: boolean;
+  locale?: Locale;
+  /** Mobile app bar title (defaults to `title`). */
+  appTitle?: string;
+}
+
+const {
+  title,
+  description = site.description,
+  image = "/og-image.jpg",
+  crumbs = [],
+  schema = [],
+  transparentHeader = false,
+  noindex = false,
+  locale = defaultLocale,
+  appTitle,
+} = Astro.props;
+
+const t = useStrings(locale);
+const { dir, hreflang } = locales[locale];
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | Ship repair, spares and ship supply`;
+const canonical = absoluteUrl(Astro.url.pathname);
+const ogImage = image.startsWith("http") ? image : absoluteUrl(image);
+const back = crumbs.length > 1 ? crumbs[crumbs.length - 2]?.href : crumbs.length === 1 ? "/" : undefined;
+const jsonLd = [organizationSchema(), ...(crumbs.length ? [breadcrumbSchema(crumbs)] : []), ...schema];
+
+// CSP as a meta tag: GitHub Pages cannot send response headers. See docs/test-report.md.
+const csp = [
+  "default-src 'self'",
+  "img-src 'self' data: https://images.unsplash.com",
+  "style-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'unsafe-inline'" + (site.plausibleDomain ? " https://plausible.io" : ""),
+  "font-src 'self'",
+  "connect-src 'self' https://api.web3forms.com" + (site.plausibleDomain ? " https://plausible.io" : ""),
+  "frame-src https://www.google.com",
+  "form-action 'self' https://api.web3forms.com mailto:",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "upgrade-insecure-requests",
+].join("; ");
+---
+
+<!doctype html>
+<html lang={hreflang} dir={dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta http-equiv="Content-Security-Policy" content={csp} />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {(noindex || isPreview) && <meta name="robots" content="noindex, nofollow" />}
+    {Object.values(locales).map((l) => <link rel="alternate" hreflang={l.hreflang} href={canonical} />)}
+    <link rel="alternate" hreflang="x-default" href={canonical} />
+
+    <slot name="head" />
+    <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#0A1628" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#0A1628" media="(prefers-color-scheme: light)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content={site.shortName} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content="en_GB" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <!-- Theme before first paint (no flash). Stored choice wins, else the device setting. -->
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        d.classList.add("js");
+        var s = null;
+        try { s = localStorage.getItem("theme"); } catch (e) {}
+        var dark = s ? s === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        d.dataset.theme = dark ? "dark" : "light";
+      })();
+    </script>
+    {jsonLd.map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj)} />)}
+    {site.plausibleDomain && <script defer data-domain={site.plausibleDomain} src="https://plausible.io/js/script.js"></script>}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{t.skip}</a>
+    <Header transparent={transparentHeader} title={appTitle ?? title} back={back} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <TabBar />
+    <MoreSheet />
+
+    <a class="wa-fab" href={whatsappLink("Hello, I have an enquiry about my vessel.")} target="_blank" rel="noopener" data-fab>
+      <Icon name="whatsapp" />
+      <span class="wa-fab__label">{t.cta.whatsapp}</span>
+    </a>
+
+    <div class="install" hidden data-install role="region" aria-label={t.install.title}>
+      <span class="install__icon"><Icon name="install" /></span>
+      <div>
+        <p class="install__title">{t.install.title}</p>
+        <p class="install__text">{t.install.text}</p>
+      </div>
+      <div class="install__actions">
+        <button class="btn btn--primary btn--sm" type="button" data-install-accept>{t.install.accept}</button>
+        <button class="btn btn--ghost btn--sm" type="button" data-install-dismiss>{t.install.dismiss}</button>
+      </div>
+    </div>
+
+    <div class="toaster" aria-live="polite" aria-atomic="false" data-toaster></div>
+
+    <script>
+      import "../scripts/shell";
+      import "../scripts/motion";
+    </script>
+  </body>
+</html>
+
+<style>
+  main:focus { outline: none; }
+  .wa-fab {
+    position: fixed; z-index: 240; inset-inline-end: 1rem;
+    inset-block-end: calc(var(--tabbar-h) + var(--safe-b) + 0.9rem);
+    display: inline-flex; align-items: center; gap: 0.5rem; min-block-size: 52px; padding: 0 1.1rem 0 0.85rem;
+    border-radius: var(--r-pill); background: var(--wa); color: #04210f; text-decoration: none; font-weight: 700;
+    box-shadow: 0 12px 28px -10px rgb(5 11 22 / 0.55); transition: padding var(--d-base) var(--ease), transform var(--d-fast);
+  }
+  .wa-fab:hover { color: #04210f; background: #2bc766; }
+  .wa-fab:active { transform: scale(0.95); }
+  .wa-fab :global(svg) { inline-size: 26px; block-size: 26px; flex: none; }
+  .wa-fab__label { overflow: hidden; white-space: nowrap; max-inline-size: 8rem; transition: max-inline-size var(--d-base) var(--ease), opacity var(--d-base); }
+  .wa-fab.is-compact { padding: 0 0.85rem; }
+  .wa-fab.is-compact .wa-fab__label { max-inline-size: 0; opacity: 0; }
+  @media (min-width: 1024px) { .wa-fab { inset-block-end: 1.5rem; inset-inline-end: 1.5rem; } }
+  :global(body.sheet-open) .wa-fab { visibility: hidden; }
+
+  .install {
+    position: fixed; z-index: 260; inset-inline: 0.75rem; inset-block-end: calc(var(--tabbar-h) + var(--safe-b) + 0.75rem);
+    display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.85rem; align-items: start; padding: 1rem;
+    border-radius: var(--r-lg); background: var(--navy-950); color: var(--white); box-shadow: var(--e-4);
+    animation: toast-in var(--d-base) var(--ease-emph);
+  }
+  .install[hidden] { display: none; }
+  .install__icon { inline-size: 44px; block-size: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--accent); color: var(--navy-950); }
+  .install__icon :global(svg) { inline-size: 24px; block-size: 24px; }
+  .install__title { margin: 0; font-weight: 700; }
+  .install__text { margin: 0.15rem 0 0; font-size: var(--t-sm); color: var(--steel-300); }
+  .install__actions { grid-column: 1 / -1; display: flex; gap: 0.5rem; justify-content: end; margin-block-start: 0.5rem; }
+  .install .btn--ghost { --fg-btn: var(--white); }
+  @media (min-width: 1024px) { .install { inset-inline: auto 1.5rem; inset-block-end: 5.5rem; max-inline-size: 400px; } }
+</style>

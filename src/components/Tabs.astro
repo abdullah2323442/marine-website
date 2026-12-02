@@ -1,0 +1,69 @@
+---
+/** Accessible tabs (WAI-ARIA tabs pattern, roving tabindex, arrow/Home/End keys). Panels go in named slots panel-0..n. */
+import Icon from "./Icon.astro";
+import type { IconName } from "../data/icons";
+
+interface Props {
+  id: string;
+  label: string;
+  tabs: { label: string; icon?: IconName }[];
+}
+const { id, label, tabs } = Astro.props;
+const slotNames = tabs.map((_, i) => `panel-${i}`);
+const panels = await Promise.all(slotNames.map((n) => Astro.slots.render(n)));
+---
+
+<div class="tabs" data-tabs>
+  <div class="tabs__list" role="tablist" aria-label={label}>
+    {
+      tabs.map((t, i) => (
+        <button
+          class="tabs__tab"
+          role="tab"
+          type="button"
+          id={`${id}-tab-${i}`}
+          aria-controls={`${id}-panel-${i}`}
+          aria-selected={i === 0 ? "true" : "false"}
+          tabindex={i === 0 ? 0 : -1}
+        >
+          {t.icon && <Icon name={t.icon} />}
+          {t.label}
+        </button>
+      ))
+    }
+  </div>
+  {
+    panels.map((html, i) => (
+      <div class="tabs__panel" role="tabpanel" id={`${id}-panel-${i}`} aria-labelledby={`${id}-tab-${i}`} tabindex="0" hidden={i !== 0} set:html={html} />
+    ))
+  }
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-tabs]").forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const select = (i: number, focus = true): void => {
+      tabs.forEach((t, j) => {
+        const on = i === j;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute("aria-controls") ?? "");
+        if (panel) panel.hidden = !on;
+      });
+      if (focus) tabs[i]?.focus();
+      tabs[i]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => select(i, false));
+      t.addEventListener("keydown", (e) => {
+        const rtl = document.documentElement.dir === "rtl";
+        const next = rtl ? "ArrowLeft" : "ArrowRight";
+        const prev = rtl ? "ArrowRight" : "ArrowLeft";
+        if (e.key === next) { e.preventDefault(); select((i + 1) % tabs.length); }
+        if (e.key === prev) { e.preventDefault(); select((i - 1 + tabs.length) % tabs.length); }
+        if (e.key === "Home") { e.preventDefault(); select(0); }
+        if (e.key === "End") { e.preventDefault(); select(tabs.length - 1); }
+      });
+    });
+  });
+</script>

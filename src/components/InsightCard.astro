@@ -1,0 +1,29 @@
+---
+import Icon from "./Icon.astro";
+import { formatDate, type Insight } from "../lib/insights";
+import { unsplash } from "../data/stock";
+
+interface Props {
+  post: Insight;
+  index?: number;
+}
+const { post, index = 0 } = Astro.props;
+---
+
+<a class="card ins-card" href={`/insights/${post.slug}/`} data-reveal style={`--i:${index % 3}`}>
+  <div class="card__media">
+    <img src={unsplash(post.data.image, 720, 480)} alt="" width="720" height="480" loading="lazy" decoding="async" style={`view-transition-name: ins-${post.slug}`} />
+  </div>
+  <div class="card__body">
+    <p class="ins-card__meta"><span class="badge">{post.data.category}</span><time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time></p>
+    <h3 class="card__title">{post.data.title}</h3>
+    <p class="card__text">{post.data.description}</p>
+    <p class="ins-card__read">{post.readingMinutes} min read</p>
+  </div>
+  <span class="card__arrow" aria-hidden="true"><Icon name="arrow-right" /></span>
+</a>
+
+<style>
+  .ins-card__meta { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 0; font-size: var(--t-sm); color: var(--fg-muted); }
+  .ins-card__read { margin: auto 0 0; padding-block-start: 0.75rem; font-size: var(--t-sm); color: var(--fg-muted); }
+</style>

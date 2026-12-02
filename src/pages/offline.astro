@@ -1,0 +1,34 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import { site, whatsappLink } from "../site.config";
+---
+
+<Base title="You are offline" noindex>
+  <section class="off section--deep grain">
+    <div class="page off__inner">
+      <span class="off__icon"><Icon name="wifi-off" /></span>
+      <h1>No connection right now</h1>
+      <p class="lead">This page is not saved on your device yet. Pages you opened before still work offline, and the phone and WhatsApp links work as soon as you have signal.</p>
+      <div class="off__actions">
+        <a class="btn btn--primary btn--lg" href={`tel:${site.contact.emergencyLink}`}><Icon name="phone" />Call {site.contact.emergencyDisplay}</a>
+        <a class="btn btn--wa btn--lg" href={whatsappLink("URGENT: ")}><Icon name="whatsapp" />WhatsApp</a>
+        <button class="btn btn--secondary btn--lg off__retry" type="button" data-retry>Try again</button>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  document.querySelector("[data-retry]")?.addEventListener("click", () => location.reload());
+</script>
+
+<style>
+  .off { position: relative; overflow: hidden; min-block-size: 75vh; display: grid; align-items: center; padding-block: 5rem; }
+  .off__inner { position: relative; z-index: 2; max-width: 680px; }
+  .off__icon { display: grid; place-items: center; inline-size: 72px; block-size: 72px; border-radius: 50%; background: rgb(255 255 255 / 0.08); color: var(--accent-hover); margin-block-end: 1.5rem; }
+  .off__icon :global(svg) { inline-size: 36px; block-size: 36px; }
+  .off h1 { color: var(--white); margin-block-end: 1rem; }
+  .off__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block-start: 2rem; }
+  .off__retry { --fg-btn: var(--white); --bd: rgb(255 255 255 / 0.4); }
+</style>

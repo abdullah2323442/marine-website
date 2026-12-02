@@ -1,0 +1,77 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHero from "../../components/PageHero.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+import Icon from "../../components/Icon.astro";
+import Placeholder from "../../components/Placeholder.astro";
+import CtaBand from "../../components/CtaBand.astro";
+import { projects } from "../../data/projects";
+import { industries } from "../../data/industries";
+
+const crumbs = [{ label: "Projects", href: "/projects/" }];
+const used = industries.filter((i) => projects.some((p) => p.vessel === i.slug));
+---
+
+<Base title="Projects and case studies" description="Case studies of ship repair, technical, safety and emergency jobs." crumbs={crumbs} appTitle="Projects">
+  <PageHero title="Projects and case studies" intro="What the problem was, what we did and how it ended. Filter by vessel type." crumbs={crumbs}>
+    <Placeholder note="Sample case studies" />
+  </PageHero>
+
+  <section class="section" aria-label="Projects">
+    <div class="page">
+      <div class="pfilters">
+        <ul class="chips pfilters__chips" role="list" aria-label="Filter by vessel type">
+          <li><button class="chip" type="button" aria-pressed="true" data-pfilter="all">All<span class="chip__count">{projects.length}</span></button></li>
+          {used.map((i) => <li><button class="chip" type="button" aria-pressed="false" data-pfilter={i.slug}><Icon name={i.icon} />{i.title}</button></li>)}
+        </ul>
+        <button class="btn btn--secondary btn--sm pfilters__btn" type="button" data-sheet-open="project-filter-sheet" aria-haspopup="dialog" aria-controls="project-filter-sheet"><Icon name="filter" />Vessel type</button>
+        <p class="pfilters__status" role="status" data-pstatus></p>
+      </div>
+      <div class="pgrid" data-pgrid>{projects.map((p, i) => <ProjectCard project={p} index={i} />)}</div>
+      <div class="state" hidden data-pempty>
+        <Icon name="briefcase" />
+        <h3>No projects for this vessel type yet</h3>
+        <button class="btn btn--secondary btn--sm" type="button" data-pfilter="all">Show all projects</button>
+      </div>
+    </div>
+  </section>
+
+  <dialog class="dialog sheet" id="project-filter-sheet" aria-labelledby="pfs-h" data-sheet>
+    <div class="sheet__panel" data-sheet-panel>
+      <button class="sheet__grip" type="button" data-sheet-grip aria-label="Close"></button>
+      <div class="sheet__head">
+        <h2 id="pfs-h">Vessel type</h2>
+        <button class="btn btn--icon btn--secondary" type="button" data-sheet-close aria-label="Close"><Icon name="close" /></button>
+      </div>
+      <ul class="chips" role="list">
+        <li><button class="chip" type="button" aria-pressed="true" data-pfilter="all" data-sheet-close>All</button></li>
+        {used.map((i) => <li><button class="chip" type="button" aria-pressed="false" data-pfilter={i.slug} data-sheet-close><Icon name={i.icon} />{i.title}</button></li>)}
+      </ul>
+    </div>
+  </dialog>
+
+  <CtaBand />
+</Base>
+
+<script>
+  const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-pgrid] > [data-vessel]"));
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-pfilter]"));
+  const status = document.querySelector<HTMLElement>("[data-pstatus]");
+  const empty = document.querySelector<HTMLElement>("[data-pempty]");
+  const apply = (v: string): void => {
+    let n = 0;
+    cards.forEach((c) => { const on = v === "all" || c.dataset.vessel === v; c.hidden = !on; if (on) n++; });
+    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pfilter === v)));
+    if (status) status.textContent = `${n} project${n === 1 ? "" : "s"}`;
+    if (empty) empty.hidden = n > 0;
+  };
+  buttons.forEach((b) => b.addEventListener("click", () => apply(b.dataset.pfilter ?? "all")));
+</script>
+
+<style>
+  .pfilters { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-block-end: 2rem; }
+  .pfilters__btn { display: none; }
+  .pfilters__status { margin: 0; color: var(--fg-muted); font-size: var(--t-sm); }
+  @media (max-width: 767px) { .pfilters__chips { display: none; } .pfilters__btn { display: inline-flex; } }
+  .pgrid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
+</style>

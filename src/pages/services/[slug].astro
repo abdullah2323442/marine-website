@@ -1,0 +1,175 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHero from "../../components/PageHero.astro";
+import SectionHead from "../../components/SectionHead.astro";
+import ServiceCard from "../../components/ServiceCard.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+import Faq from "../../components/Faq.astro";
+import Icon from "../../components/Icon.astro";
+import CtaBand from "../../components/CtaBand.astro";
+import { services, type Service } from "../../data/services";
+import { industryBySlug } from "../../data/industries";
+import { projects } from "../../data/projects";
+import { process } from "../../data/company";
+import { serviceSchema, faqSchema } from "../../lib/schema";
+import { site, whatsappLink } from "../../site.config";
+
+export function getStaticPaths() {
+  return services.map((s) => ({ params: { slug: s.slug }, props: { service: s } }));
+}
+
+interface Props {
+  service: Service;
+}
+const { service: s } = Astro.props;
+const crumbs = [
+  { label: "Services", href: "/services/" },
+  { label: s.title, href: `/services/${s.slug}/` },
+];
+const related = projects.filter((p) => p.services.includes(s.slug));
+const others = services.filter((o) => o.slug !== s.slug).slice(0, 3);
+---
+
+<Base title={s.title} description={s.summary} crumbs={crumbs} appTitle={s.short} schema={[serviceSchema(s), faqSchema(s.faqs)]}>
+  <PageHero title={s.title} intro={s.summary} crumbs={crumbs} image={s.image} transitionName={`svc-${s.slug}`}>
+    <div class="svc-hero__actions">
+      <a class="btn btn--primary btn--lg" href={`/quote/?service=${s.slug}`} data-magnetic>Request a quote for this service</a>
+      <a class="btn btn--secondary btn--lg svc-hero__wa" href={whatsappLink(`Hello, I need ${s.title.toLowerCase()}. Vessel: `)} target="_blank" rel="noopener"><Icon name="whatsapp" />WhatsApp</a>
+    </div>
+  </PageHero>
+
+  <section class="section" aria-labelledby="ov-h">
+    <div class="page ov">
+      <div class="ov__text">
+        <h2 id="ov-h">Overview</h2>
+        {s.overview.map((p, i) => <p class={i === 0 ? "lead" : "muted"}>{p}</p>)}
+      </div>
+      <aside class="ov__aside" aria-labelledby="ov-vessels">
+        <h3 id="ov-vessels">Typical vessels</h3>
+        <ul role="list">
+          {s.vessels.map((v) => { const ind = industryBySlug(v); return ind && <li><a href={`/industries/#${ind.slug}`}><Icon name={ind.icon} />{ind.title}</a></li>; })}
+        </ul>
+        <p class="ov__urgent">Urgent? Call <a href={`tel:${site.contact.emergencyLink}`}>{site.contact.emergencyDisplay}</a></p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="scope-h">
+    <div class="page">
+      <SectionHead id="scope-h" title="What this covers" />
+      <ul class="scope" role="list">
+        {
+          s.scope.map((sc, i) => (
+            <li class="scope__item" data-reveal style={`--i:${i}`}>
+              <span class="scope__icon"><Icon name={sc.icon} /></span>
+              <h3>{sc.title}</h3>
+              <p>{sc.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-h">
+    <div class="page">
+      <SectionHead id="steps-h" title="How the job runs" />
+      <ol class="mini-steps" role="list">
+        {process.map((p, i) => <li><span>{i + 1}</span><strong>{p.title}</strong><p>{p.text}</p></li>)}
+      </ol>
+    </div>
+  </section>
+
+  {
+    related.length > 0 && (
+      <section class="section section--alt" aria-labelledby="rel-h">
+        <div class="page">
+          <SectionHead id="rel-h" title="Related projects" link={{ href: "/projects/", label: "All projects" }} />
+          <div class="grid-3">{related.map((p, i) => <ProjectCard project={p} index={i} />)}</div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section" aria-labelledby="sfaq-h">
+    <div class="page faq2">
+      <SectionHead id="sfaq-h" title={`${s.short}: common questions`} />
+      <Faq items={s.faqs} openFirst />
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="more-h">
+    <div class="page">
+      <SectionHead id="more-h" title="Other services" link={{ href: "/services/", label: "All services" }} />
+      <div class="grid-3">{others.map((o, i) => <ServiceCard service={o} index={i} />)}</div>
+    </div>
+  </section>
+
+  <CtaBand title={`Need ${s.short.toLowerCase()} for your vessel?`} href={`/quote/?service=${s.slug}`} label="Request a quote" />
+
+  <!-- Sticky quote bar: appears after the hero scrolls away -->
+  <div class="quote-bar" data-quote-bar>
+    <div class="page quote-bar__inner">
+      <p><span class="quote-bar__label">{s.title}</span><span class="quote-bar__sub">Scope and price, usually within one working day</span></p>
+      <a class="btn btn--primary" href={`/quote/?service=${s.slug}`}>Request a quote</a>
+    </div>
+  </div>
+</Base>
+
+<script>
+  const bar = document.querySelector<HTMLElement>("[data-quote-bar]");
+  const hero = document.querySelector(".phero");
+  const cta = document.querySelector(".cta");
+  if (bar && hero && "IntersectionObserver" in window) {
+    let heroVisible = true, ctaVisible = false;
+    const update = (): void => { bar.classList.toggle("is-on", !heroVisible && !ctaVisible); };
+    new IntersectionObserver(([e]) => { heroVisible = !!e?.isIntersecting; update(); }).observe(hero);
+    if (cta) new IntersectionObserver(([e]) => { ctaVisible = !!e?.isIntersecting; update(); }).observe(cta);
+  }
+</script>
+
+<style>
+  .svc-hero__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block-start: 2rem; }
+  .svc-hero__wa { --fg-btn: var(--white); --bd: rgb(255 255 255 / 0.45); }
+  .ov { display: grid; gap: 3rem; }
+  @media (min-width: 1024px) { .ov { grid-template-columns: 1.4fr 0.6fr; gap: 5rem; } }
+  .ov__text h2 { margin-block-end: 1.25rem; }
+  .ov__text p { max-width: 64ch; }
+  .ov__aside { padding: 1.5rem; border-radius: var(--r-lg); background: var(--surface-alt); align-self: start; }
+  .ov__aside h3 { font-size: var(--t-md); margin-block-end: 0.75rem; }
+  .ov__aside ul { list-style: none; margin: 0; padding: 0; display: grid; }
+  .ov__aside a { display: flex; align-items: center; gap: 0.6rem; min-block-size: 44px; color: var(--fg); text-decoration: none; border-block-end: 1px solid var(--line); }
+  .ov__aside a:hover { color: var(--link-accent); }
+  .ov__aside :global(svg) { inline-size: 22px; block-size: 22px; color: var(--link-accent); }
+  .ov__urgent { margin: 1rem 0 0; font-size: var(--t-sm); color: var(--fg-muted); }
+  .ov__urgent a { color: var(--fg); font-weight: 600; }
+  .scope { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+  .scope__item { padding: 1.5rem; border-radius: var(--r-lg); background: var(--surface-raised); border: 1px solid var(--line); }
+  .scope__icon { inline-size: 52px; block-size: 52px; border-radius: 14px; display: grid; place-items: center; background: var(--navy-900); color: var(--accent-hover); margin-block-end: 1rem; }
+  .scope__icon :global(svg) { inline-size: 28px; block-size: 28px; }
+  .scope__item h3 { font-size: var(--t-md); margin-block-end: 0.4rem; }
+  .scope__item p { margin: 0; color: var(--fg-muted); }
+  .mini-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+  .mini-steps li { display: grid; gap: 0.35rem; padding-block-start: 1rem; border-block-start: 3px solid var(--accent); }
+  .mini-steps span { font-family: var(--font-body); font-stretch: 62%; font-weight: 800; font-size: 1.8rem; color: var(--link-accent); line-height: 1; }
+  .mini-steps p { margin: 0; color: var(--fg-muted); font-size: 0.95rem; }
+  .grid-3 { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+  .faq2 { max-width: 900px; }
+
+  .quote-bar {
+    position: fixed; z-index: 230; inset-inline: 0; inset-block-end: calc(var(--tabbar-h) + var(--safe-b));
+    background: var(--navy-950); color: var(--white); border-block-start: 1px solid rgb(255 255 255 / 0.1);
+    translate: 0 110%; transition: translate var(--d-base) var(--ease-emph); padding-block: 0.7rem;
+  }
+  .quote-bar:global(.is-on) { translate: 0 0; }
+  @media (max-width: 1023px) { .quote-bar { padding-block-end: 2.9rem; } }
+  @media (min-width: 1024px) { .quote-bar { inset-block-end: 0; padding-block: 0.9rem; } }
+  .quote-bar__inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-inline-end: 0; }
+  @media (min-width: 1024px) { .quote-bar__inner { padding-inline-end: 9rem; } }
+  .quote-bar p { margin: 0; display: grid; line-height: 1.3; min-inline-size: 0; }
+  .quote-bar__label { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .quote-bar__sub { font-size: var(--t-xs); color: var(--steel-300); }
+  @media (max-width: 639px) { .quote-bar__sub { display: none; } }
+  :global(body:has(.quote-bar.is-on)) :global(.wa-fab) { inset-block-end: calc(var(--tabbar-h) + var(--safe-b) + 5rem); }
+  @media (min-width: 1024px) { :global(body:has(.quote-bar.is-on)) :global(.wa-fab) { inset-block-end: 1rem; } }
+</style>

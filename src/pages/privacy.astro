@@ -1,0 +1,25 @@
+---
+import Legal from "../layouts/Legal.astro";
+import { site } from "../site.config";
+---
+
+<Legal title="Privacy policy" description={`How ${site.name} collects and uses personal information.`} slug="privacy" updated="[date]">
+  <h2>Who we are</h2>
+  <p>{site.name} ("we") runs this website. Contact us at <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a> about anything in this policy.</p>
+  <h2>What we collect</h2>
+  <ul>
+    <li><strong>Forms.</strong> When you send an enquiry, quote request or job application we receive the details you type: name, company, email, phone and your message.</li>
+    <li><strong>WhatsApp, phone and email.</strong> If you contact us directly, we receive what you send through that service.</li>
+    <li><strong>Technical data.</strong> Our host (GitHub Pages) keeps standard server logs such as IP address and browser type for security. {site.plausibleDomain ? "We use Plausible Analytics, which counts visits without cookies or personal data." : "We do not use analytics or advertising trackers."}</li>
+  </ul>
+  <h2>How we use it</h2>
+  <p>Only to answer your enquiry, prepare quotes, deliver services, assess job applications and keep business records required by law. We do not sell your data or use it for advertising.</p>
+  <h2>Who processes it</h2>
+  <p>Form submissions are delivered to our inbox by Web3Forms. Messages sent by WhatsApp are handled by WhatsApp (Meta). Each provider processes data under its own privacy terms.</p>
+  <h2>How long we keep it</h2>
+  <p>Enquiries and quotes: [period]. Job applications: [period] unless you ask us to delete them sooner.</p>
+  <h2>Your rights</h2>
+  <p>You can ask to see, correct or delete the personal data we hold about you by emailing us. [Add the data-protection law that applies in the company's country and the supervisory authority's contact details.]</p>
+  <h2>Data stored on your device</h2>
+  <p>This site stores small settings on your device: your light or dark theme choice, whether you dismissed the install prompt, and a draft of an unfinished quote form (cleared when you send it or close the browser tab). These are not cookies and are never sent to us. See the <a href="/cookies/">cookie notice</a>.</p>
+</Legal>

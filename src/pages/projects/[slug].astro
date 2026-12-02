@@ -1,0 +1,114 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHero from "../../components/PageHero.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+import Placeholder from "../../components/Placeholder.astro";
+import Icon from "../../components/Icon.astro";
+import CtaBand from "../../components/CtaBand.astro";
+import { projects, type Project } from "../../data/projects";
+import { industryBySlug } from "../../data/industries";
+import { serviceBySlug } from "../../data/services";
+import { unsplash } from "../../data/stock";
+
+export function getStaticPaths() {
+  return projects.map((p) => ({ params: { slug: p.slug }, props: { project: p } }));
+}
+interface Props {
+  project: Project;
+}
+const { project: p } = Astro.props;
+const vessel = industryBySlug(p.vessel);
+const crumbs = [
+  { label: "Projects", href: "/projects/" },
+  { label: p.title, href: `/projects/${p.slug}/` },
+];
+const facts = [
+  { k: "Vessel type", v: vessel?.title ?? "" },
+  { k: "Port", v: p.port },
+  { k: "Year", v: p.year },
+  { k: "Duration", v: p.duration },
+];
+const more = projects.filter((x) => x.slug !== p.slug).slice(0, 3);
+---
+
+<Base title={p.title} description={p.summary} crumbs={crumbs} appTitle="Project">
+  <PageHero title={p.title} intro={p.summary} crumbs={crumbs} image={p.after} transitionName={`proj-${p.slug}`}>
+    {p.placeholder && <Placeholder note="Sample case study: replace with a real job" />}
+  </PageHero>
+
+  <section class="section" aria-labelledby="facts-h">
+    <div class="page pd">
+      <aside class="pd__facts" aria-labelledby="facts-h">
+        <h2 id="facts-h" class="visually-hidden">Project facts</h2>
+        <dl>{facts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}</dl>
+        <p class="pd__svc-h">Services</p>
+        <ul class="chips">{p.services.map((s) => { const sv = serviceBySlug(s); return sv && <li><a class="chip" href={`/services/${sv.slug}/`}><Icon name={sv.icon} />{sv.short}</a></li>; })}</ul>
+      </aside>
+      <div class="pd__body">
+        <h2>The challenge</h2>
+        <p class="lead">{p.challenge}</p>
+        <h2>What we did</h2>
+        <ol class="pd__scope">{p.scope.map((s) => <li>{s}</li>)}</ol>
+        <h2>The outcome</h2>
+        <p class="lead">{p.outcome}</p>
+
+        <figure class="ba" data-ba>
+          <div class="ba__frame">
+            <img src={unsplash(p.before.id, 1200, 800)} alt={p.before.alt} width="1200" height="800" loading="lazy" decoding="async" />
+            <img class="ba__after" src={unsplash(p.after.id, 1200, 800)} alt={p.after.alt} width="1200" height="800" loading="lazy" decoding="async" />
+            <span class="ba__tag ba__tag--b">Before</span><span class="ba__tag ba__tag--a">After</span>
+          </div>
+          <label class="ba__control">
+            <span class="visually-hidden">Compare before and after</span>
+            <input type="range" min="0" max="100" value="50" data-ba-range />
+          </label>
+          <figcaption>Drag the slider to compare before and after.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="more-h">
+    <div class="page">
+      <h2 id="more-h" class="more-h">More projects</h2>
+      <div class="more-grid">{more.map((x, i) => <ProjectCard project={x} index={i} />)}</div>
+    </div>
+  </section>
+  <CtaBand />
+</Base>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-ba]").forEach((ba) => {
+    const range = ba.querySelector<HTMLInputElement>("[data-ba-range]")!;
+    const set = (): void => ba.style.setProperty("--pos", `${range.value}%`);
+    range.addEventListener("input", set);
+    set();
+  });
+</script>
+
+<style>
+  .pd { display: grid; gap: 3rem; align-items: start; }
+  @media (min-width: 1024px) { .pd { grid-template-columns: 320px 1fr; gap: 5rem; } .pd__facts { position: sticky; inset-block-start: calc(var(--header-h) + 1.5rem); } }
+  .pd__facts { padding: 1.5rem; border-radius: var(--r-lg); background: var(--surface-alt); }
+  .pd__facts dl { margin: 0 0 1.5rem; display: grid; }
+  .pd__facts dl div { display: grid; grid-template-columns: 7rem 1fr; gap: 0.5rem; padding: 0.7rem 0; border-block-end: 1px solid var(--line); }
+  .pd__facts dt { color: var(--fg-muted); font-size: var(--t-sm); }
+  .pd__facts dd { margin: 0; font-weight: 600; }
+  .pd__svc-h { font-weight: 600; margin-block-end: 0.6rem; }
+  .pd__body h2 { font-size: var(--t-lg); margin: 2.25rem 0 0.75rem; }
+  .pd__body h2:first-child { margin-block-start: 0; }
+  .pd__scope { margin: 0; padding-inline-start: 1.25rem; display: grid; gap: 0.5rem; }
+  .pd__scope li::marker { color: var(--link-accent); font-weight: 700; }
+  .ba { margin: 3rem 0 0; --pos: 50%; }
+  .ba__frame { position: relative; aspect-ratio: 3 / 2; border-radius: var(--r-lg); overflow: hidden; background: var(--surface-alt); }
+  .ba__frame img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .ba__after { clip-path: inset(0 0 0 var(--pos)); }
+  .ba__frame::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: var(--pos); inline-size: 3px; translate: -50% 0; background: var(--white); box-shadow: 0 0 14px rgb(0 0 0 / 0.5); }
+  .ba__tag { position: absolute; z-index: 2; inset-block-start: 1rem; padding: 0.25rem 0.7rem; border-radius: var(--r-pill); font-size: var(--t-xs); font-weight: 700; background: rgb(5 11 22 / 0.75); color: var(--white); }
+  .ba__tag--b { inset-inline-start: 1rem; }
+  .ba__tag--a { inset-inline-end: 1rem; background: var(--accent); color: var(--navy-950); }
+  .ba__control input { inline-size: 100%; margin-block-start: 1rem; accent-color: var(--accent-pressed); min-block-size: 44px; }
+  .ba figcaption { font-size: var(--t-sm); color: var(--fg-muted); }
+  .more-h { margin-block-end: 2rem; }
+  .more-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+</style>

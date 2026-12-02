@@ -1,0 +1,228 @@
+---
+import Base from "../layouts/Base.astro";
+import Field from "../components/Field.astro";
+import Icon from "../components/Icon.astro";
+import { site, whatsappLink } from "../site.config";
+import { services } from "../data/services";
+import { industries } from "../data/industries";
+
+const crumbs = [{ label: "Get a quote", href: "/quote/" }];
+const steps = ["Vessel", "Service", "Details", "Contact", "Review"];
+const codes = [
+  ["", "Code"], ["+880", "BD +880"], ["+971", "AE +971"], ["+966", "SA +966"], ["+968", "OM +968"], ["+974", "QA +974"],
+  ["+965", "KW +965"], ["+973", "BH +973"], ["+91", "IN +91"], ["+92", "PK +92"], ["+94", "LK +94"], ["+65", "SG +65"],
+  ["+60", "MY +60"], ["+62", "ID +62"], ["+86", "CN +86"], ["+90", "TR +90"], ["+20", "EG +20"], ["+30", "GR +30"],
+  ["+44", "UK +44"], ["+31", "NL +31"], ["+49", "DE +49"], ["+47", "NO +47"], ["+1", "US/CA +1"], ["other", "Other"],
+].map(([value, label]) => ({ value: value!, label: label! }));
+---
+
+<Base title="Get a quote" description="Request a quote for ship repair, technical services, spares, survey, supply or safety equipment in four short steps." crumbs={crumbs} appTitle="Get a quote">
+  <section class="quote section--tight">
+    <div class="page quote__layout">
+      <header class="quote__head">
+        <h1>Get a quote</h1>
+        <p class="lead">Four short steps. Your answers are saved on this device as you go, so nothing is lost if you leave the page.</p>
+      </header>
+
+      <form
+        class="qform"
+        id="quote-form"
+        novalidate
+        data-key={site.web3formsAccessKey}
+        data-inbox={site.contact.email}
+        data-site={site.name}
+        data-wa={site.contact.whatsapp}
+        action={site.web3formsAccessKey ? "https://api.web3forms.com/submit" : undefined}
+        method="post"
+      >
+        {site.web3formsAccessKey && <input type="hidden" name="access_key" value={site.web3formsAccessKey} />}
+
+        <!-- Progress -->
+        <div class="stepper" aria-hidden="true">
+          <div class="stepper__bar"><span data-progress></span></div>
+          <ol class="stepper__list">{steps.map((s, i) => <li data-step-dot={i}><span>{i + 1}</span>{s}</li>)}</ol>
+        </div>
+        <p class="visually-hidden" aria-live="polite" data-step-announce></p>
+
+        <div class="notice notice--error qform__summary" role="alert" tabindex="-1" hidden data-error-summary></div>
+
+        <!-- Step 1: Vessel -->
+        <fieldset class="qstep fieldset" data-step="0">
+          <legend class="qstep__legend"><span>Step 1 of 4</span>About the vessel</legend>
+          <div class="choice-grid" role="radiogroup" aria-labelledby="vtype-l" aria-describedby="vtype-err">
+            <p id="vtype-l" class="qstep__label">Vessel type</p>
+            {industries.map((v) => <label class="choice"><input type="radio" name="vesselType" value={v.title} required /><Icon name={v.icon} />{v.title}</label>)}
+            <label class="choice"><input type="radio" name="vesselType" value="Other" /><Icon name="anchor" />Other</label>
+          </div>
+          <p class="field__error" id="vtype-err" aria-live="polite"></p>
+          <div class="form-grid form-grid--2">
+            <Field id="q-vessel" name="vesselName" label="Vessel name" optional autocomplete="off" maxlength={80} />
+            <Field id="q-imo" name="imo" label="IMO number" optional inputmode="numeric" maxlength={11} hint="7 digits, from the ship's certificates." />
+            <Field id="q-port" name="port" label="Current or next port" required maxlength={80} hint="Or the anchorage name." />
+            <Field id="q-eta" name="eta" label="Arrival date (ETA)" type="date" optional />
+          </div>
+        </fieldset>
+
+        <!-- Step 2: Service -->
+        <fieldset class="qstep fieldset" data-step="1">
+          <legend class="qstep__legend"><span>Step 2 of 4</span>What do you need?</legend>
+          <p class="qstep__label" id="svc-l">Services (choose one or more)</p>
+          <ul class="chips" role="group" aria-labelledby="svc-l" aria-describedby="svc-err">
+            {services.map((s) => <li><label class="chip"><input type="checkbox" name="services" value={s.slug} data-label={s.title} /><Icon name={s.icon} />{s.short}</label></li>)}
+            <li><label class="chip"><input type="checkbox" name="services" value="other" data-label="Not sure / other" />Not sure</label></li>
+          </ul>
+          <p class="field__error" id="svc-err" aria-live="polite"></p>
+          <p class="qstep__label" id="urg-l">How urgent is it?</p>
+          <div class="choice-grid" role="radiogroup" aria-labelledby="urg-l">
+            <label class="choice"><input type="radio" name="urgency" value="Emergency: vessel affected now" /><span>Emergency<small>Vessel affected now</small></span></label>
+            <label class="choice"><input type="radio" name="urgency" value="Urgent: within 48 hours" /><span>Urgent<small>Within 48 hours</small></span></label>
+            <label class="choice"><input type="radio" name="urgency" value="Planned" checked /><span>Planned<small>Scheduled work</small></span></label>
+          </div>
+          <p class="notice qstep__emergency" hidden data-emergency-note>
+            For emergencies, calling is faster: <a href={`tel:${site.contact.emergencyLink}`}><strong>{site.contact.emergencyDisplay}</strong></a> (answered 24/7).
+          </p>
+        </fieldset>
+
+        <!-- Step 3: Details -->
+        <fieldset class="qstep fieldset" data-step="2">
+          <legend class="qstep__legend"><span>Step 3 of 4</span>The details</legend>
+          <div class="form-grid form-grid--2">
+            <Field class="span-2" id="q-desc" name="description" label="Describe the work or the problem" as="textarea" required maxlength={4000} rows={7}
+              hint="Equipment maker and model, what failed, alarms, part numbers, and anything already tried." />
+            <Field id="q-from" name="dateFrom" label="Preferred start" type="date" optional />
+            <Field id="q-to" name="dateTo" label="Must be finished by" type="date" optional />
+          </div>
+          <div class="qstep__photos">
+            <Icon name="image" />
+            <div>
+              <p><strong>Photos help us quote faster.</strong> After you send this form we show a button to send photos or video on WhatsApp, linked to your quote reference.</p>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Step 4: Contact -->
+        <fieldset class="qstep fieldset" data-step="3">
+          <legend class="qstep__legend"><span>Step 4 of 4</span>How can we reach you?</legend>
+          <div class="form-grid form-grid--2">
+            <Field id="q-name" name="name" label="Your name" required autocomplete="name" maxlength={100} />
+            <Field id="q-company" name="company" label="Company" optional autocomplete="organization" maxlength={120} />
+            <Field class="span-2" id="q-email" name="email" label="Email" type="email" required autocomplete="email" inputmode="email" maxlength={150} />
+            <div class="phone span-2">
+              <Field id="q-cc" name="countryCode" label="Country code" as="select" options={codes} autocomplete="tel-country-code" />
+              <Field id="q-phone" name="phone" label="Phone number" type="tel" optional autocomplete="tel-national" inputmode="tel" maxlength={20} />
+            </div>
+          </div>
+          <label class="check">
+            <input type="checkbox" name="whatsappOk" value="yes" checked />
+            <span>You can contact me on WhatsApp at this number</span>
+          </label>
+          <p class="qstep__privacy">We use these details only to reply to this quote. See the <a href="/privacy/">privacy policy</a>.</p>
+          <input type="text" name="company_website" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Leave this field empty" />
+        </fieldset>
+
+        <!-- Step 5: Review -->
+        <section class="qstep" data-step="4" aria-labelledby="review-h">
+          <h2 id="review-h" class="qstep__legend"><span>Check and send</span>Review your request</h2>
+          <dl class="review" data-review></dl>
+        </section>
+
+        <div class="qform__nav">
+          <button class="btn btn--secondary" type="button" data-back><Icon name="arrow-left" />Back</button>
+          <button class="btn btn--primary btn--lg" type="button" data-next>Continue<Icon name="arrow-right" /></button>
+          <button class="btn btn--primary btn--lg" type="submit" data-submit>Send quote request</button>
+        </div>
+        <p class="qform__saved" data-saved aria-live="polite"></p>
+      </form>
+
+      <!-- Confirmation -->
+      <section class="qdone" hidden tabindex="-1" aria-labelledby="done-h" data-done>
+        <span class="qdone__icon"><Icon name="check" /></span>
+        <h2 id="done-h">Quote request sent</h2>
+        <p class="lead">Your reference is <strong data-ref></strong>. An engineer will reply by email, usually within one working day.</p>
+        <p class="qdone__mailto" hidden data-mailto-note>Your email app should have opened with the request filled in. Press send there to finish. If it did not open, email us at <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.</p>
+        <div class="qdone__actions">
+          <a class="btn btn--wa btn--lg" data-wa-photos href={whatsappLink()} target="_blank" rel="noopener"><Icon name="whatsapp" />Send photos on WhatsApp</a>
+          <a class="btn btn--secondary btn--lg" href="/">Back to home</a>
+        </div>
+      </section>
+
+      <aside class="quote__aside" aria-label="Other ways to reach us">
+        <h2>Prefer to talk?</h2>
+        <a class="aside-line" href={`tel:${site.contact.emergencyLink}`}><Icon name="siren" /><span><strong>24/7 emergency</strong>{site.contact.emergencyDisplay}</span></a>
+        <a class="aside-line" href={`tel:${site.contact.phoneLink}`}><Icon name="phone" /><span><strong>Office</strong>{site.contact.phoneDisplay}</span></a>
+        <a class="aside-line" href={whatsappLink("Hello, I would like a quote.")} target="_blank" rel="noopener"><Icon name="whatsapp" /><span><strong>WhatsApp</strong>Send photos and details</span></a>
+        <a class="aside-line" href={`mailto:${site.contact.email}`}><Icon name="mail" /><span><strong>Email</strong>{site.contact.email}</span></a>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { initQuote } from "../scripts/quote";
+  initQuote();
+</script>
+
+<style>
+  .quote__layout { display: grid; gap: 2rem 4rem; }
+  @media (min-width: 1024px) { .quote__layout { grid-template-columns: minmax(0, 1fr) 320px; } .quote__head { grid-column: 1 / -1; } .quote__aside { grid-column: 2; grid-row: 2 / span 2; align-self: start; position: sticky; inset-block-start: calc(var(--header-h) + 1.5rem); } }
+  .quote__head h1 { margin-block-end: 0.75rem; }
+  .qform { min-inline-size: 0; }
+  .stepper { margin-block-end: 2rem; }
+  .stepper__bar { block-size: 6px; border-radius: 3px; background: var(--surface-alt); overflow: hidden; }
+  .stepper__bar span { display: block; block-size: 100%; inline-size: 20%; background: var(--accent); border-radius: inherit; transition: inline-size var(--d-base) var(--ease-emph); }
+  .stepper__list { display: grid; grid-template-columns: repeat(5, 1fr); list-style: none; margin: 0.9rem 0 0; padding: 0; font-size: var(--t-sm); color: var(--fg-muted); }
+  .stepper__list li { display: flex; align-items: center; gap: 0.45rem; }
+  .stepper__list span { inline-size: 26px; block-size: 26px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--line-strong); font-size: var(--t-xs); font-weight: 700; flex: none; }
+  .stepper__list li:global(.is-current) { color: var(--fg); font-weight: 600; }
+  .stepper__list li:global(.is-current) span { background: var(--fg); color: var(--surface); border-color: var(--fg); }
+  .stepper__list li:global(.is-done) span { background: var(--accent); border-color: var(--accent); color: var(--navy-950); }
+  @media (max-width: 639px) { .stepper__list li { font-size: 0; gap: 0; } .stepper__list li:global(.is-current) { font-size: var(--t-xs); gap: 0.35rem; } }
+
+  .qform__summary { margin-block-end: 1.5rem; }
+  .qstep { display: grid; gap: 1.25rem; }
+  /* Before the script runs, show only step 1 and the Continue button so nothing shifts on load */
+  :global(.js) .qform:not(:global(.is-enhanced)) .qstep:not([data-step="0"]),
+  :global(.js) .qform:not(:global(.is-enhanced)) :is([data-back], [data-submit]) { display: none; }
+  :global(.js) .qform:global(.is-enhanced) .qstep:not(:global(.is-active)) { display: none; }
+  .qstep__legend { display: grid; gap: 0.3rem; font-family: var(--font-display); font-size: var(--t-xl); font-weight: 540; color: var(--fg); margin-block-end: 0.5rem; }
+  .qstep__legend:focus { outline: none; }
+  .qstep__legend span { font-family: var(--font-body); font-size: var(--t-sm); font-weight: 500; color: var(--fg-muted); }
+  .qstep__label { font-weight: 600; margin: 0.5rem 0 0; grid-column: 1 / -1; }
+  .choice :global(svg) { inline-size: 22px; block-size: 22px; color: var(--link-accent); flex: none; }
+  .qstep__photos { display: flex; gap: 1rem; padding: 1rem 1.25rem; border-radius: var(--r-md); background: var(--surface-alt); }
+  .qstep__photos :global(svg) { inline-size: 28px; block-size: 28px; flex: none; color: var(--link-accent); }
+  .qstep__photos p { margin: 0; color: var(--fg-muted); }
+  .phone { display: grid; grid-template-columns: minmax(130px, 0.4fr) 1fr; gap: 1rem; }
+  .check { display: flex; gap: 0.7rem; align-items: center; min-block-size: 44px; cursor: pointer; }
+  .check input { inline-size: 22px; block-size: 22px; accent-color: var(--accent-pressed); }
+  .qstep__privacy { font-size: var(--t-sm); color: var(--fg-muted); margin: 0; }
+  .review { display: grid; margin: 0; border-block-start: 1px solid var(--line); }
+  .review :global(div) { display: grid; grid-template-columns: minmax(120px, 0.35fr) 1fr auto; gap: 0.5rem 1rem; padding: 0.9rem 0; border-block-end: 1px solid var(--line); align-items: start; }
+  .review :global(dt) { color: var(--fg-muted); font-size: var(--t-sm); }
+  .review :global(dd) { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .review :global(button) { background: none; border: 0; color: var(--link-accent); font-weight: 600; cursor: pointer; min-block-size: 32px; text-decoration: underline; }
+  .qform__nav { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; margin-block-start: 2rem; padding-block-start: 1.5rem; border-block-start: 1px solid var(--line); }
+  .qform__nav [data-next], .qform__nav [data-submit] { margin-inline-start: auto; }
+  :global(html:not(.js)) .qform__nav [data-next], :global(html:not(.js)) .qform__nav [data-back] { display: none; }
+  @media (max-width: 639px) {
+    .qform__nav { position: sticky; inset-block-end: calc(var(--tabbar-h) + var(--safe-b)); background: var(--surface); padding-block: 0.75rem; margin-inline: -1.25rem; padding-inline: 1.25rem; z-index: 5; flex-wrap: nowrap; }
+    .qform__nav .btn--lg { flex: 1; }
+  }
+  @media (max-width: 1023px) { :global(.wa-fab) { display: none !important; } }
+  .qform__saved { font-size: var(--t-xs); color: var(--fg-muted); margin: 0.75rem 0 0; min-block-size: 1.2em; }
+
+  .qdone { padding: clamp(1.5rem, 1rem + 3vw, 3rem); border-radius: var(--r-lg); background: var(--surface-alt); display: grid; gap: 1rem; justify-items: start; }
+  .qdone:focus { outline: none; }
+  .qdone__icon { inline-size: 64px; block-size: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--success); color: var(--white); animation: pop var(--d-base) var(--ease-emph); }
+  .qdone__icon :global(svg) { inline-size: 34px; block-size: 34px; }
+  @keyframes pop { from { scale: 0.5; opacity: 0; } }
+  .qdone__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+  .quote__aside { padding: 1.5rem; border-radius: var(--r-lg); border: 1px solid var(--line); display: grid; gap: 0.25rem; }
+  .quote__aside h2 { font-size: var(--t-md); margin-block-end: 0.5rem; }
+  .aside-line { display: flex; gap: 0.85rem; align-items: center; padding: 0.7rem 0; color: var(--fg); text-decoration: none; border-block-end: 1px solid var(--line); }
+  .aside-line:last-child { border: 0; }
+  .aside-line :global(svg) { inline-size: 24px; block-size: 24px; color: var(--link-accent); flex: none; }
+  .aside-line span { display: grid; font-size: var(--t-sm); color: var(--fg-muted); overflow-wrap: anywhere; }
+  .aside-line strong { color: var(--fg); font-size: var(--t-base); }
+</style>

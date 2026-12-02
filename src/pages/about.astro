@@ -1,0 +1,107 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import SectionHead from "../components/SectionHead.astro";
+import DraftMarks from "../components/DraftMarks.astro";
+import Icon from "../components/Icon.astro";
+import Placeholder from "../components/Placeholder.astro";
+import TrustBar from "../components/TrustBar.astro";
+import CtaBand from "../components/CtaBand.astro";
+import { site } from "../site.config";
+import { values, timeline, team, certifications } from "../data/company";
+import { aboutPhoto, heroPhoto, unsplash, srcset } from "../data/stock";
+
+const crumbs = [{ label: "About", href: "/about/" }];
+---
+
+<Base title="About us" description={`Who ${site.name} is: marine engineers, fitters and supply staff focused on quality, safety and efficiency.`} crumbs={crumbs}>
+  <PageHero title="About us" intro="Marine engineers, fitters and supply staff who know what an hour in port costs a ship." crumbs={crumbs} image={heroPhoto} />
+
+  <section class="section" aria-labelledby="story-h">
+    <div class="page story">
+      <div>
+        <SectionHead id="story-h" title="Our story"><Placeholder note="Placeholder copy" /></SectionHead>
+        <p class="story__first">{site.name} is a marine services company supporting ship owners, managers and operators with repair, technical services, spare parts and ship supply.</p>
+        <p class="muted">Our team has worked on cargo ships, tankers, offshore vessels and harbour craft. We know every hour alongside costs money, so we plan carefully, keep the master and superintendent informed, and finish when we say we will.</p>
+        <p class="muted">Whether you need an urgent repair overnight or a regular supply partner for every port call, you deal with one person who follows the job from enquiry to final report.</p>
+      </div>
+      <img class="story__img" src={unsplash(aboutPhoto.id, 900, 1100)} srcset={srcset(aboutPhoto.id, [500, 900, 1300], 9 / 11)} sizes="(min-width: 1024px) 38vw, 92vw" alt={aboutPhoto.alt} width="900" height="1100" loading="lazy" decoding="async" />
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="mission-h">
+    <div class="page">
+      <SectionHead id="mission-h" title="Our mission: quality, safety and efficiency on every job" />
+      <ul class="values" role="list">{values.map((v, i) => <li data-reveal style={`--i:${i}`}><Icon name={v.icon} /><h3>{v.title}</h3><p>{v.text}</p></li>)}</ul>
+    </div>
+  </section>
+
+  <DraftMarks />
+
+  <section class="section" aria-labelledby="tl-h">
+    <div class="page">
+      <SectionHead id="tl-h" title="Our history"><Placeholder note="Placeholder milestones" /></SectionHead>
+      <ol class="timeline" role="list">
+        {timeline.map((t, i) => <li data-reveal style={`--i:${i % 3}`}><span class="timeline__year">{t.year}</span><div><h3>{t.title}</h3><p>{t.text}</p></div></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="team-h">
+    <div class="page">
+      <SectionHead id="team-h" title="Leadership"><Placeholder note="Placeholder team" /></SectionHead>
+      <ul class="team" role="list">
+        {team.map((m) => (
+          <li class="member">
+            <div class="member__photo" aria-hidden="true"><Icon name="users" /></div>
+            <h3>{m.name}</h3>
+            <p class="member__role">{m.role}</p>
+            <p>{m.bio}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ac-h">
+    <div class="page">
+      <SectionHead id="ac-h" title="Certifications and approvals" link={{ href: "/quality-safety/", label: "Quality and safety" }} />
+      <ul class="acerts" role="list">{certifications.map((c) => <li><Icon name={c.icon} /><div><strong>{c.name}</strong><span>{c.issuer}</span></div></li>)}</ul>
+    </div>
+  </section>
+
+  <TrustBar />
+  <CtaBand title="Work with us" />
+</Base>
+
+<style>
+  .story { display: grid; gap: 3rem; align-items: center; }
+  @media (min-width: 1024px) { .story { grid-template-columns: 1.15fr 0.85fr; gap: 5rem; } }
+  .story__first { font-family: var(--font-display); font-size: var(--t-lg); line-height: 1.4; color: var(--fg); max-width: 40ch; }
+  .story p { max-width: 62ch; }
+  .story__img { inline-size: 100%; aspect-ratio: 9 / 11; object-fit: cover; border-radius: var(--r-lg); box-shadow: var(--e-3); }
+  .values { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem 3rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+  .values li { padding-block-start: 1.25rem; border-block-start: 3px solid var(--fg); }
+  .values :global(svg) { inline-size: 32px; block-size: 32px; color: var(--link-accent); margin-block-end: 0.75rem; }
+  .values h3 { margin-block-end: 0.5rem; }
+  .values p { margin: 0; color: var(--fg-muted); }
+  .timeline { list-style: none; margin: 0; padding: 0; position: relative; display: grid; gap: 0; }
+  .timeline::before { content: ""; position: absolute; inset-block: 0.5rem; inset-inline-start: 7.25rem; inline-size: 2px; background: var(--line-strong); }
+  .timeline li { position: relative; display: grid; grid-template-columns: 6rem 1fr; gap: 2.5rem; padding-block: 1.25rem; }
+  .timeline li::before { content: ""; position: absolute; inset-inline-start: calc(7.25rem - 6px); inset-block-start: 1.75rem; inline-size: 14px; block-size: 14px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--surface); }
+  .timeline__year { font-family: var(--font-body); font-stretch: 62%; font-weight: 800; font-size: 1.7rem; color: var(--fg); text-align: end; line-height: 1.2; }
+  .timeline h3 { font-size: var(--t-md); margin-block-end: 0.3rem; }
+  .timeline p { margin: 0; color: var(--fg-muted); }
+  .team { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+  .member { padding: 1.25rem; border-radius: var(--r-lg); background: var(--surface-raised); border: 1px solid var(--line); }
+  .member__photo { aspect-ratio: 1; border-radius: var(--r-md); background: var(--surface-alt); display: grid; place-items: center; margin-block-end: 1rem; color: var(--fg-muted); }
+  .member__photo :global(svg) { inline-size: 48px; block-size: 48px; }
+  .member h3 { font-size: var(--t-md); }
+  .member__role { color: var(--link-accent); font-weight: 600; font-size: var(--t-sm); margin: 0.2rem 0 0.6rem; }
+  .member p:last-child { margin: 0; color: var(--fg-muted); font-size: var(--t-sm); }
+  .acerts { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+  .acerts li { display: flex; gap: 0.9rem; align-items: center; padding: 1.1rem 1.25rem; border-radius: var(--r-md); border: 1px solid var(--line); }
+  .acerts :global(svg) { inline-size: 30px; block-size: 30px; color: var(--link-accent); flex: none; }
+  .acerts div { display: grid; }
+  .acerts span { color: var(--fg-muted); font-size: var(--t-sm); }
+</style>

@@ -1,0 +1,32 @@
+---
+/** Shared layout for legal pages. The text is a starting template and must be reviewed by a lawyer. */
+import Base from "./Base.astro";
+import PageHero from "../components/PageHero.astro";
+import Placeholder from "../components/Placeholder.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  slug: string;
+  updated: string;
+}
+const { title, description, slug, updated } = Astro.props;
+const crumbs = [{ label: title, href: `/${slug}/` }];
+---
+
+<Base title={title} description={description} crumbs={crumbs}>
+  <PageHero title={title} intro={`Last updated ${updated}.`} crumbs={crumbs}>
+    <Placeholder note="Template: needs legal review" />
+  </PageHero>
+  <section class="section">
+    <div class="page legal"><slot /></div>
+  </section>
+</Base>
+
+<style>
+  .legal { max-width: 72ch; font-size: 1.06rem; line-height: 1.75; }
+  .legal :global(h2) { font-size: var(--t-lg); margin: 2.25rem 0 0.75rem; }
+  .legal :global(h2:first-child) { margin-block-start: 0; }
+  .legal :global(a) { color: var(--link-accent); }
+  .legal :global(li) { margin-block-end: 0.35em; }
+</style>

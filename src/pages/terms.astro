@@ -1,0 +1,19 @@
+---
+import Legal from "../layouts/Legal.astro";
+import { site } from "../site.config";
+---
+
+<Legal title="Terms of use" description={`Terms for using the ${site.name} website.`} slug="terms" updated="[date]">
+  <h2>Using this website</h2>
+  <p>This website gives general information about the services of {site.name}. You may view and share it for your own business purposes.</p>
+  <h2>Quotes and services</h2>
+  <p>Information on this site is not an offer. Prices, scope and timing are agreed in a written quotation, and work is carried out under our [terms and conditions of business], which apply in place of anything on this website.</p>
+  <h2>Accuracy</h2>
+  <p>We keep the content up to date but do not guarantee that it is complete or free of errors. Technical articles are general guidance and do not replace advice for a specific vessel.</p>
+  <h2>Photos and content</h2>
+  <p>Text, logos and photographs belong to {site.name} or are used with permission. Do not reuse them without asking us first.</p>
+  <h2>Links</h2>
+  <p>Links to other websites are provided for convenience. We are not responsible for their content.</p>
+  <h2>Law</h2>
+  <p>These terms are governed by the laws of [country]. [To be completed by the client's legal adviser.]</p>
+</Legal>

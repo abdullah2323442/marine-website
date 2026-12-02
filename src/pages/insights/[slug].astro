@@ -1,0 +1,93 @@
+---
+import Base from "../../layouts/Base.astro";
+import InsightCard from "../../components/InsightCard.astro";
+import Icon from "../../components/Icon.astro";
+import Placeholder from "../../components/Placeholder.astro";
+import CtaBand from "../../components/CtaBand.astro";
+import { insights, formatDate, type Insight } from "../../lib/insights";
+import { unsplash, srcset } from "../../data/stock";
+import { articleSchema } from "../../lib/schema";
+import { site, absoluteUrl } from "../../site.config";
+
+export function getStaticPaths() {
+  return insights.map((p) => ({ params: { slug: p.slug }, props: { post: p } }));
+}
+interface Props {
+  post: Insight;
+}
+const { post } = Astro.props;
+const { Content } = post;
+const crumbs = [
+  { label: "Insights", href: "/insights/" },
+  { label: post.data.title, href: `/insights/${post.slug}/` },
+];
+const image = unsplash(post.data.image, 1600, 900);
+const more = insights.filter((p) => p.slug !== post.slug).slice(0, 2);
+const shareUrl = absoluteUrl(`/insights/${post.slug}/`);
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  crumbs={crumbs}
+  image={image}
+  appTitle="Insights"
+  schema={[articleSchema({ title: post.data.title, description: post.data.description, date: post.data.date, slug: post.slug, image })]}
+>
+  <article class="art">
+    <header class="page art__head">
+      <nav class="crumbs art__crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/insights/">Insights</a></li><li><span aria-current="page">{post.data.title}</span></li></ol></nav>
+      <p class="art__meta"><span class="badge">{post.data.category}</span><time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time><span>{post.readingMinutes} min read</span></p>
+      <h1>{post.data.title}</h1>
+      <p class="lead">{post.data.description}</p>
+      <Placeholder note="Sample article for client review" />
+    </header>
+    <div class="page art__media">
+      <img src={image} srcset={srcset(post.data.image, [800, 1200, 1600, 2200], 16 / 9)} sizes="(min-width: 1280px) 1280px, 100vw" alt={post.data.imageAlt} width="1600" height="900" fetchpriority="high" style={`view-transition-name: ins-${post.slug}`} />
+    </div>
+    <div class="page art__body">
+      <div class="prose"><Content /></div>
+      <aside class="art__aside">
+        <p>Written by the engineering team at {site.name}.</p>
+        <a class="btn btn--secondary btn--sm" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener"><Icon name="linkedin" />Share</a>
+        <a class="btn btn--secondary btn--sm" href={`https://wa.me/?text=${encodeURIComponent(`${post.data.title} ${shareUrl}`)}`} target="_blank" rel="noopener"><Icon name="whatsapp" />Send</a>
+      </aside>
+    </div>
+  </article>
+
+  {
+    more.length > 0 && (
+      <section class="section section--alt" aria-labelledby="more-h">
+        <div class="page">
+          <h2 id="more-h" class="more-h">More insights</h2>
+          <div class="more">{more.map((p, i) => <InsightCard post={p} index={i} />)}</div>
+        </div>
+      </section>
+    )
+  }
+  <CtaBand />
+</Base>
+
+<style>
+  .art { padding-block: clamp(2.5rem, 2rem + 3vw, 5rem) var(--section); }
+  .art__head { max-width: 860px; }
+  .art__crumbs { color: var(--fg-muted); margin-block-end: 1.5rem; }
+  @media (max-width: 1023px) { .art__crumbs { display: none; } }
+  .art__meta { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; color: var(--fg-muted); font-size: var(--t-sm); margin-block-end: 1.25rem; }
+  .art__head h1 { margin-block-end: 1rem; }
+  .art__media { margin-block: 2.5rem; }
+  .art__media img { inline-size: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-lg); }
+  .art__body { display: grid; gap: 3rem; }
+  @media (min-width: 1024px) { .art__body { grid-template-columns: minmax(0, 68ch) 1fr; } .art__aside { position: sticky; inset-block-start: calc(var(--header-h) + 2rem); align-self: start; } }
+  .art__aside { display: flex; flex-wrap: wrap; gap: 0.5rem; align-content: start; padding-block-start: 1rem; border-block-start: 1px solid var(--line); }
+  .art__aside p { inline-size: 100%; margin: 0 0 0.5rem; color: var(--fg-muted); font-size: var(--t-sm); }
+  .prose { font-size: 1.125rem; line-height: 1.75; }
+  .prose :global(h2) { font-size: var(--t-lg); margin: 2.5rem 0 0.75rem; }
+  .prose :global(p), .prose :global(ul), .prose :global(ol) { margin-block-end: 1.1em; }
+  .prose :global(li) { margin-block-end: 0.4em; }
+  .prose :global(li::marker) { color: var(--link-accent); }
+  .prose :global(strong) { color: var(--fg); }
+  .prose :global(a) { color: var(--link-accent); }
+  .more-h { margin-block-end: 2rem; }
+  .more { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+</style>

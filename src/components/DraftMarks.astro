@@ -1,0 +1,84 @@
+---
+/**
+ * "Our work in numbers" drawn as the draft marks painted on a hull: tall numerals stacked up the
+ * plating. When the section scrolls into view the waterline rises and the numbers count up once.
+ */
+import Placeholder from "./Placeholder.astro";
+import { site } from "../site.config";
+
+interface Props {
+  heading?: string;
+  text?: string;
+}
+const {
+  heading = "Our work in numbers",
+  text = "Taken from our job records and updated every year. Each vessel we attend is logged, from a one-hour pump repair to a full dry-dock period.",
+} = Astro.props;
+const half = Math.ceil(site.numbers.length / 2);
+const columns = [site.numbers.slice(0, half), site.numbers.slice(half)];
+---
+
+<section class="draft section--dark" aria-labelledby="draft-h" data-count-group>
+  <div class="page draft__inner">
+    <div class="draft__copy">
+      <h2 id="draft-h">{heading}</h2>
+      <p>{text}</p>
+      <Placeholder note="Placeholder figures" />
+    </div>
+    <div class="draft__scales">
+      {
+        columns.map((col) => (
+          <ol class="draft__scale" role="list">
+            {col.map((n) => (
+              <li class="draft__mark">
+                <span class="draft__num">
+                  <span data-count={n.value}>{n.value}</span>
+                  {n.suffix && <span class="draft__suffix">{n.suffix}</span>}
+                </span>
+                <span class="draft__label">{n.label}</span>
+              </li>
+            ))}
+          </ol>
+        ))
+      }
+    </div>
+  </div>
+  <div class="draft__sea" aria-hidden="true"></div>
+</section>
+
+<style>
+  .draft {
+    --sea-h: clamp(4rem, 2.5rem + 5vw, 7rem);
+    position: relative; overflow: hidden; isolation: isolate;
+    background: repeating-linear-gradient(90deg, transparent 0 239px, rgb(255 255 255 / 0.025) 239px 240px), var(--navy-900);
+    padding-block: var(--section) calc(var(--sea-h) + 2rem);
+  }
+  .draft__inner { display: grid; gap: 3rem; align-items: start; }
+  @media (min-width: 1024px) { .draft__inner { grid-template-columns: 0.8fr 1.2fr; } }
+  .draft__copy h2 { color: var(--white); margin-block-end: 1rem; }
+  .draft__copy p { max-width: 40ch; }
+  .draft__scales { display: grid; gap: 1.5rem 2.5rem; }
+  @media (min-width: 640px) { .draft__scales { grid-template-columns: 1fr 1fr; } }
+  .draft__scale { list-style: none; margin: 0; padding: 0 0 0 1.4rem; display: grid; gap: 0.5rem; border-inline-start: 2px solid rgb(255 255 255 / 0.25); }
+  .draft__mark { position: relative; display: flex; align-items: baseline; gap: 1rem; }
+  .draft__mark::before { content: ""; position: absolute; inset-inline-start: -1.4rem; inset-block-end: 0.5em; inline-size: 0.9rem; block-size: 2px; background: rgb(255 255 255 / 0.45); }
+  .draft__num {
+    display: inline-flex; align-items: baseline; min-inline-size: 3.4ch;
+    font-family: var(--font-body); font-stretch: 62%; font-weight: 800; font-size: clamp(3.25rem, 2rem + 4.5vw, 5.75rem);
+    line-height: 0.92; color: var(--white); font-variant-numeric: tabular-nums;
+  }
+  .draft__suffix { font-size: 0.55em; color: var(--accent-hover); margin-inline-start: 0.04em; }
+  .draft__label { font-size: var(--t-base); color: #d4deea; max-width: 16ch; line-height: 1.3; }
+
+  .draft__sea {
+    position: absolute; inset-inline: 0; inset-block-end: 0; block-size: var(--sea-h); z-index: -1;
+    background:
+      repeating-linear-gradient(0deg, transparent 0 9px, rgb(255 255 255 / 0.04) 9px 10px),
+      linear-gradient(180deg, #16406f, #0b2747);
+    border-block-start: 4px solid var(--accent);
+    transform: translateY(100%); transition: transform 1.6s var(--ease-emph);
+  }
+  .draft:global(.is-in) .draft__sea { transform: none; }
+  @media (prefers-reduced-motion: reduce) { .draft__sea { transform: none; transition: none; } }
+  :global(html:not(.js)) .draft__sea { transform: none; }
+</style>

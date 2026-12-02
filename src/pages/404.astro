@@ -1,0 +1,33 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import { site } from "../site.config";
+---
+
+<Base title="Page not found" noindex>
+  <section class="nf section--deep grain blueprint">
+    <div class="page nf__inner">
+      <p class="nf__code" aria-hidden="true">404</p>
+      <h1>This page has sailed</h1>
+      <p class="lead">The link may be old or mistyped. These will get you back on course.</p>
+      <div class="nf__links">
+        <a class="btn btn--primary btn--lg" href="/">Home</a>
+        <a class="btn btn--secondary btn--lg nf__sec" href="/services/">Services</a>
+        <a class="btn btn--secondary btn--lg nf__sec" href="/quote/">Get a quote</a>
+      </div>
+      <p class="nf__help">Need help now? Call <a href={`tel:${site.contact.emergencyLink}`}>{site.contact.emergencyDisplay}</a><Icon name="phone" /></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { position: relative; overflow: hidden; min-block-size: 75vh; display: grid; align-items: center; padding-block: 5rem; }
+  .nf__inner { position: relative; z-index: 2; }
+  .nf__code { margin: 0; font-family: var(--font-body); font-stretch: 62%; font-weight: 800; font-size: clamp(6rem, 3rem + 14vw, 14rem); line-height: 0.85; color: transparent; -webkit-text-stroke: 2px var(--accent); }
+  .nf h1 { color: var(--white); margin: 1rem 0; }
+  .nf__links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block-start: 2rem; }
+  .nf__sec { --fg-btn: var(--white); --bd: rgb(255 255 255 / 0.4); }
+  .nf__help { margin-block-start: 2rem; display: flex; gap: 0.4rem; align-items: center; }
+  .nf__help a { color: var(--accent-hover); font-weight: 600; }
+  .nf__help :global(svg) { inline-size: 18px; block-size: 18px; color: var(--accent-hover); }
+</style>

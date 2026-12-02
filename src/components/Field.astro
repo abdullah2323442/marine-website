@@ -1,0 +1,40 @@
+---
+/** Floating-label input/select/textarea with hint and an error slot wired for aria-describedby. */
+interface Props {
+  id: string;
+  name: string;
+  label: string;
+  type?: "text" | "email" | "tel" | "url" | "date" | "number";
+  as?: "input" | "select" | "textarea";
+  required?: boolean;
+  optional?: boolean;
+  autocomplete?: string;
+  inputmode?: "text" | "email" | "tel" | "numeric" | "search" | "url" | "decimal";
+  hint?: string;
+  maxlength?: number;
+  rows?: number;
+  value?: string;
+  options?: { value: string; label: string }[];
+  class?: string;
+  pattern?: string;
+}
+const { id, name, label, type = "text", as = "input", required = false, optional = false, autocomplete, inputmode, hint, maxlength, rows = 5, value, options = [], class: cls, pattern } = Astro.props;
+const describedby = hint ? `${id}-hint` : undefined;
+---
+
+<div class:list={["field", cls]}>
+  {
+    as === "select" ? (
+      <select class="field__control" id={id} name={name} required={required} autocomplete={autocomplete} aria-describedby={describedby}>
+        {options.map((o) => <option value={o.value} selected={o.value === value}>{o.label}</option>)}
+      </select>
+    ) : as === "textarea" ? (
+      <textarea class="field__control" id={id} name={name} required={required} maxlength={maxlength} rows={rows} placeholder=" " aria-describedby={describedby}>{value}</textarea>
+    ) : (
+      <input class="field__control" id={id} name={name} type={type} required={required} autocomplete={autocomplete} inputmode={inputmode} maxlength={maxlength} placeholder=" " value={value} aria-describedby={describedby} pattern={pattern} />
+    )
+  }
+  <label class="field__label" for={id}>{label}{optional && <span class="field__opt"> (optional)</span>}</label>
+  {hint && <p class="field__hint" id={`${id}-hint`}>{hint}</p>}
+  <p class="field__error" id={`${id}-err`} aria-live="polite"></p>
+</div>

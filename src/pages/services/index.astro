@@ -1,0 +1,89 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHero from "../../components/PageHero.astro";
+import SectionHead from "../../components/SectionHead.astro";
+import ServiceCard from "../../components/ServiceCard.astro";
+import Icon from "../../components/Icon.astro";
+import EmergencyBand from "../../components/EmergencyBand.astro";
+import CtaBand from "../../components/CtaBand.astro";
+import { services } from "../../data/services";
+import { process } from "../../data/company";
+import { serviceSchema } from "../../lib/schema";
+
+const crumbs = [{ label: "Services", href: "/services/" }];
+const core = services.filter((s) => s.slug !== "emergency-support");
+const emergency = services.find((s) => s.slug === "emergency-support");
+---
+
+<Base
+  title="Services"
+  description="Ship repair and maintenance, technical services, motors and spares, consultation and survey, ship supply, safety equipment and 24/7 breakdown support."
+  crumbs={crumbs}
+  schema={services.map(serviceSchema)}
+>
+  <PageHero
+    title="Products and services"
+    intro="Everything a vessel needs from the shore, from an emergency repair at 2 a.m. to a full requisition of stores."
+    crumbs={crumbs}
+  >
+    <ul class="svc-jump chips" role="list">
+      {services.map((s) => <li><a class="chip svc-jump__chip" href={`/services/${s.slug}/`}><Icon name={s.icon} />{s.short}</a></li>)}
+    </ul>
+  </PageHero>
+
+  <section class="section" aria-labelledby="all-h">
+    <div class="page">
+      <SectionHead id="all-h" title="Choose a service" text="Each page shows what is included, the vessels we work on and how a job runs." />
+      <div class="svc-grid">{core.map((s, i) => <ServiceCard service={s} index={i} />)}</div>
+    </div>
+  </section>
+
+  {
+    emergency && (
+      <section class="section section--alt" aria-labelledby="em-h">
+        <div class="page em">
+          <div>
+            <h2 id="em-h">{emergency.title}</h2>
+            <p class="lead">{emergency.overview[0]}</p>
+            <a class="text-link" href={`/services/${emergency.slug}/`}>How emergency support works<Icon name="arrow-right" /></a>
+          </div>
+          <ul class="em__list" role="list">
+            {emergency.scope.map((sc) => <li><Icon name={sc.icon} /><div><strong>{sc.title}</strong><span>{sc.text}</span></div></li>)}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section" aria-labelledby="flow-h">
+    <div class="page">
+      <SectionHead id="flow-h" title="Every job follows the same five steps" />
+      <ol class="flow" role="list">
+        {process.map((p, i) => <li data-reveal style={`--i:${i}`}><span class="flow__n">{i + 1}</span><div><h3>{p.title}</h3><p>{p.text}</p></div></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <EmergencyBand />
+  <CtaBand title="Not sure which service you need?" text="Describe the problem and we will tell you which service fits, with a price and a time." />
+</Base>
+
+<style>
+  .svc-jump { margin-block-start: 2.25rem; }
+  .svc-jump__chip { color: var(--white); border-color: rgb(255 255 255 / 0.3); }
+  .svc-jump__chip:hover { background: var(--white); color: var(--navy-900); }
+  .svc-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+  .em { display: grid; gap: 2.5rem; align-items: start; }
+  @media (min-width: 1024px) { .em { grid-template-columns: 1fr 1fr; gap: 5rem; } }
+  .em h2 { margin-block-end: 1rem; }
+  .em__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+  .em__list li { display: flex; gap: 1rem; padding: 1.1rem 1.25rem; border-radius: var(--r-md); background: var(--surface-raised); border: 1px solid var(--line); }
+  .em__list :global(svg) { inline-size: 28px; block-size: 28px; color: var(--link-accent); flex: none; }
+  .em__list div { display: grid; }
+  .em__list span { color: var(--fg-muted); font-size: 0.97rem; }
+  .flow { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-block-start: 1px solid var(--line); }
+  .flow li { display: flex; gap: 1.5rem; padding: 1.5rem 0; border-block-end: 1px solid var(--line); }
+  .flow__n { flex: none; inline-size: 52px; block-size: 52px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-body); font-stretch: 62%; font-weight: 800; font-size: 1.6rem; background: var(--accent); color: var(--navy-950); }
+  .flow h3 { font-size: var(--t-md); margin-block-end: 0.25rem; }
+  .flow p { margin: 0; color: var(--fg-muted); max-width: 70ch; }
+</style>

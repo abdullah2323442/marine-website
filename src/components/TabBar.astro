@@ -1,0 +1,80 @@
+---
+/** Mobile bottom tab bar (hidden at 1024px and up). */
+import Icon from "./Icon.astro";
+import { tabNav, isActive } from "../data/nav";
+import { useStrings } from "../i18n";
+
+const t = useStrings();
+const path = Astro.url.pathname;
+const moreActive = ["/about/", "/projects/", "/industries/", "/quality-safety/", "/insights/", "/careers/", "/contact/"].some((p) => isActive(path, p));
+---
+
+<nav class="tabbar" aria-label={t.nav.tabs}>
+  <ul role="list">
+    {
+      tabNav.map((item) => (
+        <li>
+          {item.sheet ? (
+            <button
+              class="tab"
+              type="button"
+              data-sheet-open="more-sheet"
+              aria-haspopup="dialog"
+              aria-controls="more-sheet"
+              aria-current={moreActive ? "page" : undefined}
+            >
+              <span class="tab__icon"><Icon name={item.icon} /></span>
+              <span class="tab__label">{item.label}</span>
+            </button>
+          ) : (
+            <a
+              class:list={["tab", { "tab--primary": item.primary }]}
+              href={item.href}
+              aria-current={isActive(path, item.href) ? "page" : undefined}
+            >
+              <span class="tab__icon"><Icon name={item.icon} /></span>
+              <span class="tab__label">{item.label}</span>
+            </a>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .tabbar {
+    position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 250;
+    padding-block-end: var(--safe-b);
+    background: color-mix(in srgb, var(--surface-raised) 94%, transparent);
+    backdrop-filter: saturate(1.6) blur(16px); -webkit-backdrop-filter: saturate(1.6) blur(16px);
+    border-block-start: 1px solid var(--line);
+    box-shadow: 0 -6px 24px -12px rgb(10 22 40 / 0.25);
+  }
+  @media (min-width: 1024px) { .tabbar { display: none; } }
+  ul { display: grid; grid-template-columns: repeat(5, 1fr); margin: 0; padding: 0; list-style: none; block-size: var(--tabbar-h); }
+  .tab {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    block-size: 100%; inline-size: 100%; padding: 0; border: 0; background: none; cursor: pointer;
+    color: var(--fg-muted); text-decoration: none; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.01em;
+    transition: color var(--d-fast);
+  }
+  .tab__icon { position: relative; display: grid; place-items: center; inline-size: 56px; block-size: 30px; border-radius: var(--r-pill); transition: transform var(--d-fast) var(--ease); }
+  .tab__icon::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--accent-tint);
+    scale: 0.4 1; opacity: 0; transition: scale var(--d-base) var(--ease-emph), opacity var(--d-base);
+  }
+  .tab__icon :global(svg) { position: relative; inline-size: 24px; block-size: 24px; }
+  .tab[aria-current="page"] { color: var(--fg); }
+  .tab[aria-current="page"] .tab__icon::before { scale: 1; opacity: 1; }
+  .tab:active .tab__icon { transform: scale(0.88); }
+
+  /* Raised centre action */
+  .tab--primary { color: var(--fg); }
+  .tab--primary .tab__icon {
+    inline-size: 56px; block-size: 56px; margin-block-start: -26px; border-radius: 50%;
+    background: var(--accent); color: var(--navy-950); box-shadow: 0 10px 24px -8px rgb(255 107 26 / 0.7), 0 0 0 5px var(--surface-raised);
+  }
+  .tab--primary .tab__icon::before { display: none; }
+  .tab--primary .tab__icon :global(svg) { inline-size: 26px; block-size: 26px; }
+</style>

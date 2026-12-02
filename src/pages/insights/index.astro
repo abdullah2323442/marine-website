@@ -1,0 +1,46 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHero from "../../components/PageHero.astro";
+import InsightCard from "../../components/InsightCard.astro";
+import Icon from "../../components/Icon.astro";
+import { insights } from "../../lib/insights";
+
+const crumbs = [{ label: "Insights", href: "/insights/" }];
+const [featured, ...rest] = insights;
+---
+
+<Base title="Insights" description="Practical notes on ship repair, dry docking, spares and safety for superintendents and masters." crumbs={crumbs}>
+  <PageHero title="Insights" intro="Practical notes from our engineers for superintendents, masters and purchasing teams." crumbs={crumbs} />
+  <section class="section" aria-label="Articles">
+    <div class="page">
+      {
+        insights.length === 0 ? (
+          <div class="state"><Icon name="file" /><h3>No articles yet</h3><p>Check back soon.</p></div>
+        ) : (
+          <>
+            {featured && (
+              <div class="featured">
+                <InsightCard post={featured} />
+              </div>
+            )}
+            <div class="ins-grid">{rest.map((p, i) => <InsightCard post={p} index={i} />)}</div>
+            {insights.length > 9 && (
+              <nav aria-label="Pagination"><ul class="pager"><li><span aria-current="page">1</span></li></ul></nav>
+            )}
+          </>
+        )
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .featured { margin-block-end: 1.25rem; }
+  @media (min-width: 1024px) {
+    .featured :global(.card) { flex-direction: row; }
+    .featured :global(.card__media) { flex: 1.2; aspect-ratio: auto; min-block-size: 360px; }
+    .featured :global(.card__body) { flex: 1; padding: 2.5rem; justify-content: center; }
+    .featured :global(.card__title) { font-size: var(--t-xl); }
+  }
+  .ins-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+</style>

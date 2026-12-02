@@ -1,0 +1,19 @@
+---
+import Legal from "../layouts/Legal.astro";
+import { site } from "../site.config";
+---
+
+<Legal title="Cookie notice" description="What this website stores on your device." slug="cookies" updated="[date]">
+  <h2>We do not use cookies</h2>
+  <p>This website sets no cookies and uses no advertising or tracking scripts{site.plausibleDomain ? ". Visit counts come from Plausible Analytics, which works without cookies" : ""}. That is why there is no cookie banner.</p>
+  <h2>What is stored on your device</h2>
+  <ul>
+    <li><strong>theme</strong>: your light or dark mode choice, kept until you change it.</li>
+    <li><strong>install-dismissed</strong>: when you closed the "Add to home screen" prompt, so it does not appear again for 30 days.</li>
+    <li><strong>quote-draft-v1</strong>: your unfinished quote form, kept for this browser tab only and deleted when it is sent.</li>
+    <li><strong>Offline copies</strong>: pages and images you have viewed, saved by the site's service worker so they open without a connection.</li>
+  </ul>
+  <p>You can clear all of these at any time in your browser's site settings.</p>
+  <h2>Embedded services</h2>
+  <p>If a Google Maps map is shown on the contact page, Google may set cookies when the map loads. WhatsApp links open WhatsApp, which has its own policies.</p>
+</Legal>

@@ -1,0 +1,432 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import Placeholder from "../components/Placeholder.astro";
+import SectionHead from "../components/SectionHead.astro";
+import TrustBar from "../components/TrustBar.astro";
+import ServiceCard from "../components/ServiceCard.astro";
+import DraftMarks from "../components/DraftMarks.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import Tabs from "../components/Tabs.astro";
+import GalleryGrid from "../components/GalleryGrid.astro";
+import Lightbox from "../components/Lightbox.astro";
+import CoverageMap from "../components/CoverageMap.astro";
+import Testimonials from "../components/Testimonials.astro";
+import Faq from "../components/Faq.astro";
+import InsightCard from "../components/InsightCard.astro";
+import EmergencyBand from "../components/EmergencyBand.astro";
+import CtaBand from "../components/CtaBand.astro";
+import { site, whatsappLink } from "../site.config";
+import { services } from "../data/services";
+import { industries } from "../data/industries";
+import { projects } from "../data/projects";
+import { gallery } from "../data/gallery";
+import { differentiators, values, process, faqs, certifications } from "../data/company";
+import { insights } from "../lib/insights";
+import { heroPhoto, aboutPhoto, unsplash, srcset } from "../data/stock";
+import { localBusinessSchema, faqSchema } from "../lib/schema";
+
+const headline = "Keeping ships working, port after port";
+const words = headline.split(" ");
+const coreServices = services.filter((s) => s.slug !== "emergency-support");
+const heroSrcset = srcset(heroPhoto.id, [480, 768, 1080, 1440, 1920, 2560], 3 / 2).replaceAll("q=70", "q=60");
+---
+
+<Base transparentHeader schema={[localBusinessSchema(), faqSchema(faqs)]}>
+  <link slot="head" rel="preload" as="image" imagesrcset={heroSrcset} imagesizes="100vw" fetchpriority="high" />
+  <!-- 1. Hero -->
+  <section class="hero section--deep" aria-labelledby="hero-h">
+    <div class="hero__media" aria-hidden="true">
+      <img
+        class="hero__img"
+        src={unsplash(heroPhoto.id, 1920, 1280)}
+        srcset={heroSrcset}
+        sizes="100vw"
+        alt=""
+        width="1920"
+        height="1280"
+        fetchpriority="high"
+        decoding="async"
+      />
+    </div>
+    <svg class="hero__lines" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="1">
+        <circle cx="1180" cy="300" r="210" pathLength="1" />
+        <circle cx="1180" cy="300" r="150" pathLength="1" />
+        <path d="M1180 40V560M920 300H1440M996 116l368 368M1364 116 996 484" pathLength="1" />
+        <path d="M0 640C260 600 520 700 780 660s520-120 660-90" pathLength="1" />
+        <path d="M0 720C300 690 560 770 820 735s460-90 620-70" pathLength="1" />
+      </g>
+    </svg>
+    <div class="page hero__inner">
+      <p class="hero__kicker" data-hero-step style="--w:0">Ship repair, technical services, spares and ship supply</p>
+      <h1 id="hero-h" class="hero__h" aria-label={headline}>
+        {words.map((w, i) => <><span class="hero__word" style={`--w:${i + 1}`} aria-hidden="true">{w}</span>{i < words.length - 1 ? " " : ""}</>)}
+      </h1>
+      <p class="hero__tagline" data-hero-step style={`--w:${words.length + 1}`}>
+        {site.tagline} Engineers, fitters and supply teams on call for vessels alongside or at anchor.
+      </p>
+      <div class="hero__actions" data-hero-step style={`--w:${words.length + 2}`}>
+        <a class="btn btn--primary btn--lg" href="/quote/" data-magnetic>Get a quote<Icon name="arrow-right" /></a>
+        <a class="btn btn--secondary btn--lg hero__secondary" href="/services/">Our services</a>
+      </div>
+      <dl class="hero__status" data-hero-step style={`--w:${words.length + 3}`}>
+        <div>
+          <dt>Local port time</dt>
+          <dd><time data-port-time data-tz={site.contact.timeZone}>--:--</time></dd>
+        </div>
+        <div>
+          <dt>Emergency line</dt>
+          <dd><span class="hero__live" aria-hidden="true"></span>Open now: <a href={`tel:${site.contact.emergencyLink}`}>{site.contact.emergencyDisplay}</a></dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 2. Trust bar -->
+  <TrustBar />
+
+  <!-- 3. About teaser -->
+  <section class="section about-t" aria-labelledby="about-h">
+    <div class="page about-t__grid">
+      <div class="about-t__text">
+        <SectionHead id="about-h" title="One contractor for the work your vessel needs between voyages">
+          <Placeholder note="Placeholder copy" />
+        </SectionHead>
+        <p class="lead" data-reveal>
+          {site.name} repairs ships, supplies spares and stores, and inspects vessels for owners, managers and agents. We price clearly,
+          turn up when we say, and leave a report your office can use.
+        </p>
+        <ul class="pillars" role="list">
+          {
+            values.map((v, i) => (
+              <li class="pillar" data-reveal style={`--i:${i}`}>
+                <span class="pillar__icon"><Icon name={v.icon} /></span>
+                <div><h3>{v.title}</h3><p>{v.text}</p></div>
+              </li>
+            ))
+          }
+        </ul>
+        <a class="text-link" href="/about/">Read our story<Icon name="arrow-right" /></a>
+      </div>
+      <div class="about-t__media" data-reveal>
+        <div class="about-t__mask">
+          <img src={unsplash(aboutPhoto.id, 900, 1200)} srcset={srcset(aboutPhoto.id, [500, 900, 1300], 3 / 4)} sizes="(min-width: 1024px) 38vw, 90vw" alt={aboutPhoto.alt} width="900" height="1200" loading="lazy" decoding="async" data-parallax="-0.05" />
+        </div>
+        <p class="about-t__since"><span>Since</span>{site.founded}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. What we do -->
+  <section class="section section--alt" aria-labelledby="svc-h">
+    <div class="page">
+      <SectionHead id="svc-h" title="What we do" text="Six services and one point of contact, from emergency repairs to a full requisition of stores." link={{ href: "/services/", label: "All services" }} />
+      <div class="svc-grid">{coreServices.map((s, i) => <ServiceCard service={s} index={i} />)}</div>
+    </div>
+  </section>
+
+  <!-- 5. Why choose us -->
+  <section class="section" aria-labelledby="why-h">
+    <div class="page">
+      <SectionHead id="why-h" title="Why owners and managers call us" text="What you can expect on every job, whatever its size.">
+        <Placeholder note="Claims to confirm" />
+      </SectionHead>
+      <ul class="bento" role="list">
+        {
+          differentiators.map((d, i) => (
+            <li class:list={["bento__cell", `bento__cell--${d.size}`, { "section--dark": i === 0 }]} data-reveal style={`--i:${i % 3}`}>
+              <span class="bento__icon"><Icon name={d.icon} /></span>
+              <h3>{d.title}</h3>
+              <p>{d.text}</p>
+              {i === 0 && <a class="btn btn--primary btn--sm bento__cta" href={`tel:${site.contact.emergencyLink}`}><Icon name="phone" />{site.contact.emergencyDisplay}</a>}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- 6. Work in numbers -->
+  <DraftMarks />
+
+  <!-- 7. How we work -->
+  <section class="section" aria-labelledby="how-h">
+    <div class="page">
+      <SectionHead id="how-h" title="How we work" text="Five steps from your first message to the final report." />
+    </div>
+    <ol class="steps rail" role="list" tabindex="0" aria-label="Five steps, scroll sideways on small screens">
+      {
+        process.map((s, i) => (
+          <li class="step" data-reveal style={`--i:${i}`}>
+            <span class="step__n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+            <span class="step__icon"><Icon name={s.icon} /></span>
+            <h3><span class="visually-hidden">Step {i + 1}: </span>{s.title}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <!-- 8. Featured projects -->
+  <section class="section section--alt" aria-labelledby="proj-h">
+    <div class="page">
+      <SectionHead id="proj-h" title="Featured projects" text="Typical jobs, from a night-time pipe repair to a full dry-dock period." link={{ href: "/projects/", label: "All projects" }} />
+    </div>
+    <div class="proj-rail rail" tabindex="0" role="region" aria-label="Featured projects, scroll sideways on small screens">{projects.map((p, i) => <ProjectCard project={p} index={i} />)}</div>
+  </section>
+
+  <!-- 9. Industries -->
+  <section class="section" aria-labelledby="ind-h">
+    <div class="page">
+      <SectionHead id="ind-h" title="Vessels we work on" text="Each vessel type has its own risks and schedule. We plan around both." link={{ href: "/industries/", label: "All industries" }} />
+      <Tabs id="ind" label="Vessel types" tabs={industries.map((i) => ({ label: i.title, icon: i.icon }))}>
+        {
+          industries.map((ind, i) => (
+            <div slot={`panel-${i}`} class="ind-panel">
+              <img src={unsplash(ind.image.id, 900, 600)} alt={ind.image.alt} width="900" height="600" loading="lazy" decoding="async" />
+              <div>
+                <h3>{ind.title}</h3>
+                <p>{ind.text}</p>
+                <ul>{ind.needs.map((n) => <li>{n}</li>)}</ul>
+                <a class="text-link" href={`/industries/#${ind.slug}`}>More about {ind.title.toLowerCase()}</a>
+              </div>
+            </div>
+          ))
+        }
+      </Tabs>
+    </div>
+  </section>
+
+  <!-- 10. Gallery preview -->
+  <section class="section section--alt" aria-labelledby="gal-h">
+    <div class="page">
+      <SectionHead id="gal-h" title="Recent work" text="On board, in dry dock and in the workshop." link={{ href: "/gallery/", label: "View full gallery" }} />
+      <GalleryGrid items={gallery} limit={8} compact />
+    </div>
+  </section>
+
+  <!-- 11. Coverage -->
+  <section class="section section--dark" aria-labelledby="map-h">
+    <div class="page">
+      <SectionHead id="map-h" title="Where we work" text="Teams and stores in our home port, with attendance across the region. Select a port to see what is available there." />
+      <CoverageMap />
+    </div>
+  </section>
+
+  <!-- 12. Certifications and safety -->
+  <section class="section" aria-labelledby="cert-h">
+    <div class="page certs">
+      <div class="certs__text">
+        <SectionHead id="cert-h" title="Certified, insured and safety-first">
+          <Placeholder note="Placeholder certifications" />
+        </SectionHead>
+        <p class="lead" data-reveal>
+          Every job starts with a risk assessment and the right permits. Our quality, safety and environmental policies apply on every vessel we board.
+        </p>
+        <div class="certs__actions" data-reveal>
+          <a class="text-link" href="/quality-safety/">Read our HSEQ policy<Icon name="arrow-right" /></a>
+          {site.companyProfilePdf ? (
+            <a class="btn btn--secondary btn--sm" href={site.companyProfilePdf} download><Icon name="download" />Company profile (PDF)</a>
+          ) : (
+            <span class="btn btn--secondary btn--sm" aria-disabled="true"><Icon name="download" />Company profile (PDF) coming soon</span>
+          )}
+        </div>
+      </div>
+      <ul class="cert-list" role="list">
+        {
+          certifications.map((c, i) => (
+            <li class="cert" data-reveal style={`--i:${i}`}>
+              <span class="cert__seal"><Icon name={c.icon} /></span>
+              <div><h3>{c.name}</h3><p>{c.issuer}</p></div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- 13. Testimonials -->
+  <section class="section section--alt" aria-labelledby="tst-h">
+    <div class="page">
+      <SectionHead id="tst-h" title="What clients say" />
+      <Testimonials />
+    </div>
+  </section>
+
+  <!-- 14. FAQ -->
+  <section class="section" aria-labelledby="faq-h">
+    <div class="page faq-layout">
+      <div>
+        <SectionHead id="faq-h" title="Questions we are often asked" text="Something else? Ask on WhatsApp and an engineer will reply." />
+        <a class="btn btn--wa" href={whatsappLink("Hello, I have a question:")} target="_blank" rel="noopener"><Icon name="whatsapp" />Ask on WhatsApp</a>
+      </div>
+      <Faq items={faqs} openFirst />
+    </div>
+  </section>
+
+  <!-- 15. Latest insights -->
+  <section class="section section--alt" aria-labelledby="ins-h">
+    <div class="page">
+      <SectionHead id="ins-h" title="Latest insights" text="Practical notes for superintendents and masters." link={{ href: "/insights/", label: "All insights" }} />
+      <div class="ins-grid">{insights.slice(0, 3).map((p, i) => <InsightCard post={p} index={i} />)}</div>
+    </div>
+  </section>
+
+  <!-- 16. Emergency -->
+  <EmergencyBand />
+
+  <!-- 17. Final CTA -->
+  <CtaBand />
+
+  <Lightbox />
+</Base>
+
+<script>
+  // Hero local time in the office time zone (decorative), updated every 30 seconds.
+  const el = document.querySelector<HTMLTimeElement>("[data-port-time]");
+  if (el) {
+    const tz = el.dataset.tz || "UTC";
+    const fmt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: tz, timeZoneName: "short" });
+    const tick = (): void => { el.textContent = fmt.format(new Date()); el.dateTime = new Date().toISOString(); };
+    tick();
+    window.setInterval(tick, 30_000);
+  }
+</script>
+
+<style>
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-end;
+    min-block-size: min(100svh, 1000px); padding-block: calc(var(--header-h) + 4rem) clamp(2rem, 1rem + 3vw, 3.5rem);
+  }
+  @media (max-width: 1023px) { .hero { min-block-size: calc(100svh - var(--header-h) - var(--tabbar-h)); padding-block-start: 5rem; } }
+  .hero__media { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
+  .hero__img { inline-size: 100%; block-size: 100%; object-fit: cover; animation: kenburns 20s var(--ease) both; }
+  @keyframes kenburns { from { scale: 1.12; } to { scale: 1; } }
+  .hero::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background:
+      linear-gradient(0deg, rgb(5 11 22 / 0.95) 0%, rgb(5 11 22 / 0.72) 34%, rgb(5 11 22 / 0.2) 70%, rgb(5 11 22 / 0.45) 100%),
+      linear-gradient(90deg, rgb(5 11 22 / 0.6), transparent 65%);
+  }
+  .hero__lines { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; z-index: -1; color: rgb(159 179 200 / 0.28); }
+  .hero__lines :is(circle, path) { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 2.6s var(--ease-emph) 0.6s forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+
+  .hero__inner { position: relative; z-index: 2; }
+  .hero__kicker { color: var(--steel-300); font-size: var(--t-sm); font-weight: 500; margin-block-end: 1.25rem; }
+  .hero__h { color: var(--white); font-size: var(--t-hero); line-height: 0.98; font-weight: 500; max-width: 13ch; letter-spacing: -0.022em; }
+  .hero__word { display: inline-block; }
+  .hero__tagline { color: #d4deea; font-size: var(--t-md); line-height: 1.55; max-width: 48ch; margin: 1.5rem 0 2.25rem; }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .hero__secondary { --fg-btn: var(--white); --bd: rgb(255 255 255 / 0.45); }
+  .hero__secondary:hover { --bg: var(--white); --fg-btn: var(--navy-900); --bd: var(--white); }
+  .hero__status {
+    display: flex; flex-wrap: wrap; gap: 1rem 3rem; margin: clamp(2.5rem, 1rem + 5vh, 4.5rem) 0 0; padding-block-start: 1.25rem;
+    border-block-start: 1px solid rgb(255 255 255 / 0.18); max-width: 720px;
+  }
+  .hero__status dt { font-size: var(--t-xs); color: var(--steel-300); }
+  .hero__status dd { margin: 0.2rem 0 0; color: var(--white); font-weight: 600; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+  .hero__status a { color: var(--accent-hover); }
+  .hero__live { inline-size: 9px; block-size: 9px; border-radius: 50%; background: #4ccf8a; box-shadow: 0 0 0 0 rgb(76 207 138 / 0.6); animation: live 2s infinite; }
+  @keyframes live { 70% { box-shadow: 0 0 0 8px rgb(76 207 138 / 0); } 100% { box-shadow: 0 0 0 0 rgb(76 207 138 / 0); } }
+
+  /* Headline word reveal, once, on load */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .hero__word, :global(.js) [data-hero-step] {
+      opacity: 0; translate: 0 0.35em; animation: word-in 520ms var(--ease) forwards; animation-delay: calc(60ms + var(--w) * 45ms);
+    }
+    @keyframes word-in { to { opacity: 1; translate: 0 0; } }
+  }
+  @media (prefers-reduced-motion: reduce) { .hero__img, .hero__lines :is(circle, path), .hero__live { animation: none; stroke-dashoffset: 0; } }
+
+  /* ---------- About teaser ---------- */
+  .about-t__grid { display: grid; gap: 3rem; align-items: center; }
+  @media (min-width: 1024px) { .about-t__grid { grid-template-columns: 1.15fr 0.85fr; gap: 5rem; } }
+  .about-t__text :global(.section-head) { margin-block-end: 1.5rem; }
+  .about-t__text :global(h2) { font-size: var(--t-2xl); }
+  .pillars { list-style: none; margin: 2rem 0; padding: 0; display: grid; gap: 1.25rem; }
+  .pillar { display: flex; gap: 1rem; align-items: start; }
+  .pillar__icon { flex: none; inline-size: 44px; block-size: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-alt); color: var(--link-accent); }
+  .pillar__icon :global(svg) { inline-size: 24px; block-size: 24px; }
+  .pillar h3 { font-size: var(--t-md); margin-block-end: 0.2rem; }
+  .pillar p { margin: 0; color: var(--fg-muted); font-size: 0.98rem; max-width: 54ch; }
+  .about-t__media { position: relative; }
+  .about-t__mask { border-radius: 200px 200px var(--r-lg) var(--r-lg); overflow: hidden; aspect-ratio: 3 / 4; box-shadow: var(--e-3); }
+  .about-t__mask img { inline-size: 100%; block-size: 112%; object-fit: cover; margin-block-start: -6%; }
+  .about-t__since {
+    position: absolute; inset-inline-start: -1rem; inset-block-end: 2rem; margin: 0; padding: 1rem 1.25rem; border-radius: var(--r-md);
+    background: var(--accent); color: var(--navy-950); font-family: var(--font-body); font-stretch: 62%; font-weight: 800; font-size: 2.6rem; line-height: 0.9; box-shadow: var(--e-3);
+  }
+  .about-t__since span { display: block; font-stretch: 100%; font-size: var(--t-xs); font-weight: 600; margin-block-end: 0.3rem; }
+  @media (max-width: 639px) { .about-t__since { inset-inline-start: 0.75rem; } }
+
+  /* ---------- Services ---------- */
+  .svc-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+
+  /* ---------- Bento ---------- */
+  .bento { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+  @media (min-width: 1024px) {
+    .bento { grid-template-columns: repeat(4, 1fr); grid-auto-rows: minmax(200px, auto); }
+    .bento__cell--lg { grid-column: span 2; grid-row: span 2; }
+    .bento__cell--md { grid-column: span 2; }
+    .bento__cell--sm { grid-column: span 1; }
+  }
+  .bento__cell { position: relative; padding: 1.75rem; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--surface-raised); display: flex; flex-direction: column; gap: 0.6rem; overflow: hidden; }
+  .bento__cell.section--dark { background: radial-gradient(120% 120% at 100% 0%, var(--navy-600), var(--navy-900) 60%); border-color: transparent; }
+  .bento__cell--lg h3 { font-size: var(--t-xl); }
+  .bento__cell p { margin: 0; color: var(--fg-muted); max-width: 46ch; }
+  .bento__icon { inline-size: 52px; block-size: 52px; border-radius: 14px; display: grid; place-items: center; background: var(--surface-alt); color: var(--link-accent); margin-block-end: 0.5rem; }
+  .section--dark .bento__icon { background: rgb(255 255 255 / 0.08); }
+  .bento__icon :global(svg) { inline-size: 28px; block-size: 28px; }
+  .bento__cta { margin-block-start: auto; align-self: flex-start; }
+
+  /* ---------- Process ---------- */
+  .steps { list-style: none; margin: 0; grid-auto-columns: min(80%, 300px); }
+  @media (min-width: 1024px) {
+    .steps { grid-auto-flow: row; grid-template-columns: repeat(5, 1fr); overflow: visible; padding-inline: 0; inline-size: var(--page); margin-inline: auto; }
+  }
+  .step { position: relative; padding: 1.5rem 1.25rem 1.75rem; border-radius: var(--r-lg); background: var(--surface-alt); display: flex; flex-direction: column; gap: 0.6rem; }
+  .step::after { content: ""; position: absolute; inset-block-start: 2.85rem; inset-inline-start: calc(100% - 0.5rem); inline-size: 2rem; block-size: 2px; background: var(--accent); z-index: 1; }
+  .step:last-child::after { display: none; }
+  .step__n { font-family: var(--font-body); font-stretch: 62%; font-weight: 800; font-size: 2.2rem; line-height: 1; color: var(--link-accent); }
+  .step__icon { position: absolute; inset-block-start: 1.4rem; inset-inline-end: 1.25rem; color: var(--fg-muted); }
+  .step__icon :global(svg) { inline-size: 28px; block-size: 28px; }
+  .step h3 { font-size: var(--t-md); }
+  .step p { margin: 0; color: var(--fg-muted); font-size: 0.96rem; }
+
+  /* ---------- Projects ---------- */
+  .proj-rail { grid-auto-columns: min(86%, 380px); }
+  @media (min-width: 1280px) { .proj-rail { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); overflow: visible; padding-inline: 0; inline-size: var(--page); margin-inline: auto; } }
+
+  /* ---------- Industries ---------- */
+  :global(.ind-panel) { display: grid; gap: 2rem; align-items: center; }
+  @media (min-width: 768px) { :global(.ind-panel) { grid-template-columns: 1fr 1fr; gap: 3rem; } }
+  :global(.ind-panel img) { inline-size: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--r-lg); }
+  :global(.ind-panel h3) { font-size: var(--t-xl); margin-block-end: 0.75rem; }
+  :global(.ind-panel p) { color: var(--fg-muted); }
+  :global(.ind-panel ul) { margin: 0 0 1.25rem; padding: 0; list-style: none; border-block-start: 1px solid var(--line); }
+  :global(.ind-panel li) { padding: 0.65rem 0; border-block-end: 1px solid var(--line); }
+
+  /* ---------- Certifications ---------- */
+  .certs { display: grid; gap: 3rem; align-items: center; }
+  @media (min-width: 1024px) { .certs { grid-template-columns: 1fr 1fr; gap: 5rem; } }
+  .certs__actions { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: center; }
+  .cert-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+  .cert { display: flex; gap: 1rem; align-items: center; padding: 1.25rem; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--surface-raised); }
+  .cert__seal {
+    flex: none; inline-size: 64px; block-size: 64px; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle, var(--navy-800) 58%, transparent 60%), conic-gradient(var(--accent) 0 25%, var(--navy-600) 0 50%, var(--accent) 0 75%, var(--navy-600) 0);
+    color: var(--white);
+  }
+  .cert__seal :global(svg) { inline-size: 28px; block-size: 28px; }
+  .cert h3 { font-family: var(--font-body); font-size: 0.98rem; font-weight: 600; line-height: 1.3; }
+  .cert p { margin: 0.2rem 0 0; font-size: var(--t-sm); color: var(--fg-muted); }
+
+  /* ---------- FAQ / insights ---------- */
+  .faq-layout { display: grid; gap: 2.5rem; }
+  @media (min-width: 1024px) { .faq-layout { grid-template-columns: 0.8fr 1.2fr; gap: 5rem; align-items: start; } .faq-layout > div:first-child { position: sticky; inset-block-start: calc(var(--header-h) + 2rem); } }
+  .ins-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+</style>

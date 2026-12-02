@@ -1,0 +1,66 @@
+---
+/** Inner-page hero: dark band, breadcrumb (desktop), title, intro, optional photo and actions. */
+import type { Crumb } from "../lib/schema";
+import { unsplash, srcset } from "../data/stock";
+
+interface Props {
+  title: string;
+  intro?: string;
+  crumbs?: Crumb[];
+  image?: { id: string; alt: string };
+  /** view-transition-name for the image, to morph from a card on the previous page. */
+  transitionName?: string;
+}
+const { title, intro, crumbs = [], image, transitionName } = Astro.props;
+---
+
+<header class:list={["phero section--dark grain blueprint", { "phero--image": image }]}>
+  {
+    image && (
+      <div class="phero__media">
+        <img
+          src={unsplash(image.id, 1600, 900)}
+          srcset={srcset(image.id, [640, 1024, 1600, 2200], 16 / 9)}
+          sizes="100vw"
+          alt={image.alt}
+          width="1600"
+          height="900"
+          fetchpriority="high"
+          style={transitionName ? `view-transition-name: ${transitionName}` : undefined}
+        />
+      </div>
+    )
+  }
+  <div class="page phero__inner">
+    {
+      crumbs.length > 0 && (
+        <nav class="crumbs phero__crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/">Home</a></li>
+            {crumbs.map((c, i) => (
+              <li>{i === crumbs.length - 1 ? <span aria-current="page">{c.label}</span> : <a href={c.href}>{c.label}</a>}</li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+    <h1>{title}</h1>
+    {intro && <p class="phero__intro">{intro}</p>}
+    <slot />
+  </div>
+</header>
+
+<style>
+  .phero { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(3rem, 2rem + 5vw, 6.5rem) clamp(2.5rem, 1.5rem + 4vw, 4.5rem); }
+  .phero::before { content: ""; position: absolute; inset-inline: 0; inset-block-end: 0; block-size: 5px; background: var(--accent); z-index: 3; }
+  .phero__inner { position: relative; z-index: 2; }
+  .phero h1 { color: var(--white); font-size: var(--t-hero); line-height: 1; max-width: 18ch; margin-block-end: 1.25rem; }
+  .phero__intro { font-size: var(--t-md); line-height: 1.55; color: #d4deea; max-width: 54ch; margin: 0; }
+  .phero__crumbs { color: var(--steel-300); margin-block-end: 1.5rem; }
+  @media (max-width: 1023px) { .phero__crumbs { display: none; } }
+
+  .phero--image { padding-block-start: clamp(8rem, 5rem + 12vw, 14rem); }
+  .phero__media { position: absolute; inset: 0; z-index: 0; }
+  .phero__media img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .phero__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(5 11 22 / 0.94), rgb(5 11 22 / 0.6) 50%, rgb(5 11 22 / 0.25)); }
+</style>

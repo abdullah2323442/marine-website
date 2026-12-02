@@ -1,0 +1,29 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import GalleryGrid from "../components/GalleryGrid.astro";
+import Lightbox from "../components/Lightbox.astro";
+import Placeholder from "../components/Placeholder.astro";
+import Icon from "../components/Icon.astro";
+import { gallery, usingSamples } from "../data/gallery";
+
+const crumbs = [{ label: "Gallery", href: "/gallery/" }];
+---
+
+<Base title="Photo gallery" description="Photos of recent ship repair, dry-dock, engine-room, safety and supply work." crumbs={crumbs}>
+  <PageHero title="Photo gallery" intro="Recent jobs on board, in dry dock and in the workshop. Select a photo to see it full screen." crumbs={crumbs}>
+    {usingSamples && <Placeholder note="Stock photos until the client's own are added" />}
+  </PageHero>
+  <section class="section section--tight" aria-label="Photos">
+    <div class="page">
+      {
+        gallery.length ? (
+          <GalleryGrid items={gallery} filters />
+        ) : (
+          <div class="state"><Icon name="image" /><h3>Photos of our work are coming soon</h3><p>In the meantime, see our <a href="/projects/">projects</a>.</p></div>
+        )
+      }
+    </div>
+  </section>
+  <Lightbox />
+</Base>

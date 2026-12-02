@@ -1,0 +1,91 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import SectionHead from "../components/SectionHead.astro";
+import Icon from "../components/Icon.astro";
+import Placeholder from "../components/Placeholder.astro";
+import Faq from "../components/Faq.astro";
+import EmergencyBand from "../components/EmergencyBand.astro";
+import { site } from "../site.config";
+import { certifications } from "../data/company";
+import { safetyPhoto } from "../data/stock";
+
+const crumbs = [{ label: "Quality and safety", href: "/quality-safety/" }];
+const policy = [
+  { icon: "award" as const, title: "Quality", points: ["Work to class, flag and maker requirements", "Second-engineer check before sign-off", "Repair reports with photographs and test results", "Defects found after handover are put right at our cost"] },
+  { icon: "shield" as const, title: "Health and safety", points: ["Risk assessment and permits before every job", "Gas-free certificates before hot work in enclosed spaces", "Right PPE for every task, checked on site", "Any worker can stop a job that is not safe"] },
+  { icon: "globe" as const, title: "Environment", points: ["No discharge of oil, chemicals or waste overboard", "Waste from jobs landed and disposed of ashore", "Spill kits on every job near water", "Lower-impact coatings and chemicals where available"] },
+];
+const qa = [
+  { q: "Who signs off a repair?", a: "The lead technician completes the work and a second engineer checks it against the agreed scope before the master signs the job sheet." },
+  { q: "What happens if something goes wrong on a job?", a: "Work stops, the area is made safe and the master is informed straight away. Incidents and near misses are reported and investigated so they do not happen again." },
+  { q: "Can we audit you?", a: "Yes. Clients may review our procedures, certificates and records. Ask us to arrange it." },
+];
+---
+
+<Base title="Quality, safety and compliance" description="Our HSEQ policy, certifications, class society approvals and insurance." crumbs={crumbs} appTitle="Quality and safety">
+  <PageHero title="Quality, safety and compliance" intro="How we keep every job safe, compliant and done right the first time." crumbs={crumbs} image={safetyPhoto}>
+    <Placeholder note="Policy text to be approved by the client" />
+  </PageHero>
+
+  <section class="section" aria-labelledby="pol-h">
+    <div class="page">
+      <SectionHead id="pol-h" title="Our HSEQ policy" text="Health, safety, environment and quality commitments that apply to every person on every job." />
+      <div class="policy">
+        {policy.map((p, i) => (
+          <article class="policy__col" data-reveal style={`--i:${i}`}>
+            <span class="policy__icon"><Icon name={p.icon} /></span>
+            <h3>{p.title}</h3>
+            <ul>{p.points.map((pt) => <li><Icon name="check" />{pt}</li>)}</ul>
+          </article>
+        ))}
+      </div>
+      <p class="policy__sig">Signed by [Name], Managing Director, [Date]. Reviewed every year.</p>
+    </div>
+  </section>
+
+  <section class="section section--dark" aria-labelledby="cert2-h">
+    <div class="page">
+      <SectionHead id="cert2-h" title="Certifications, approvals and insurance"><Placeholder note="Placeholder certifications" /></SectionHead>
+      <ul class="certs2" role="list">
+        {certifications.map((c) => (
+          <li>
+            <Icon name={c.icon} />
+            <h3>{c.name}</h3>
+            <dl><div><dt>Issued by</dt><dd>{c.issuer}</dd></div><div><dt>Scope</dt><dd>{c.text}</dd></div></dl>
+          </li>
+        ))}
+      </ul>
+      {site.companyProfilePdf && <a class="btn btn--primary" href={site.companyProfilePdf} download><Icon name="download" />Download company profile (PDF)</a>}
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="qa-h">
+    <div class="page narrow">
+      <SectionHead id="qa-h" title="Questions about safety and quality" />
+      <Faq items={qa} />
+    </div>
+  </section>
+
+  <EmergencyBand />
+</Base>
+
+<style>
+  .policy { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  .policy__col { padding: 1.75rem; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--surface-raised); }
+  .policy__icon { display: inline-grid; place-items: center; inline-size: 52px; block-size: 52px; border-radius: 14px; background: var(--navy-900); color: var(--accent-hover); margin-block-end: 1rem; }
+  .policy__icon :global(svg) { inline-size: 28px; block-size: 28px; }
+  .policy__col h3 { margin-block-end: 1rem; }
+  .policy__col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.65rem; }
+  .policy__col li { display: flex; gap: 0.6rem; color: var(--fg-muted); }
+  .policy__col li :global(svg) { inline-size: 20px; block-size: 20px; flex: none; color: var(--success); margin-block-start: 0.15rem; }
+  .policy__sig { margin: 2rem 0 0; color: var(--fg-muted); font-size: var(--t-sm); }
+  .certs2 { list-style: none; margin: 0 0 2rem; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+  .certs2 li { padding: 1.5rem; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--navy-800); }
+  .certs2 li > :global(svg) { inline-size: 36px; block-size: 36px; color: var(--accent-hover); margin-block-end: 0.75rem; }
+  .certs2 h3 { font-size: var(--t-md); margin-block-end: 0.75rem; }
+  .certs2 dl { margin: 0; display: grid; gap: 0.4rem; font-size: var(--t-sm); }
+  .certs2 dt { color: var(--steel-300); }
+  .certs2 dd { margin: 0; color: var(--white); }
+  .narrow { max-width: 900px; }
+</style>

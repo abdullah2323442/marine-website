@@ -1,0 +1,125 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import Field from "../components/Field.astro";
+import Icon from "../components/Icon.astro";
+import Placeholder from "../components/Placeholder.astro";
+import { site } from "../site.config";
+import { jobs } from "../data/company";
+import { crewPhoto, unsplash } from "../data/stock";
+
+const crumbs = [{ label: "Careers", href: "/careers/" }];
+const roleOptions = [{ value: "", label: "Choose a role" }, ...jobs.map((j) => ({ value: j.slug, label: j.title })), { value: "open", label: "Open application" }];
+const perks = [
+  { icon: "shield" as const, title: "Safety first", text: "Proper PPE, permits and the authority to stop a job that is not safe." },
+  { icon: "award" as const, title: "Training", text: "Support for certificates and maker courses that move your career forward." },
+  { icon: "users" as const, title: "A real team", text: "Experienced engineers who share what they know on every job." },
+];
+---
+
+<Base title="Careers" description={`Work with ${site.name}: open roles for marine fitters, welders, engineers and supply staff.`} crumbs={crumbs}>
+  <PageHero title="Careers" intro="We hire skilled people who take pride in a job done safely and properly." crumbs={crumbs} image={crewPhoto} />
+
+  <section class="section" aria-labelledby="why-h">
+    <div class="page">
+      <h2 id="why-h" class="h-gap">Why work with us</h2>
+      <ul class="perks" role="list">{perks.map((p) => <li><span><Icon name={p.icon} /></span><h3>{p.title}</h3><p>{p.text}</p></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="roles-h">
+    <div class="page">
+      <div class="roles-head"><h2 id="roles-h">Open roles</h2><Placeholder note="Placeholder roles" /></div>
+      {
+        jobs.length ? (
+          <ul class="roles" role="list">
+            {jobs.map((j) => (
+              <li class="role">
+                <div>
+                  <h3>{j.title}</h3>
+                  <p class="role__meta"><span><Icon name="pin" />{j.location}</span><span><Icon name="clock" />{j.type}</span></p>
+                  <p>{j.summary}</p>
+                </div>
+                <a class="btn btn--secondary" href={`?role=${j.slug}#apply`}>Apply</a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div class="state"><Icon name="briefcase" /><h3>No open roles right now</h3><p>Send an open application below and we will keep it on file.</p></div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section" id="apply" aria-labelledby="apply-h">
+    <div class="page apply">
+      <div>
+        <h2 id="apply-h">Apply</h2>
+        <p class="lead">Tell us about your experience. We read every application and reply to all shortlisted candidates.</p>
+        <p class="muted">To send a CV file, email it to <a href={`mailto:${site.contact.careersEmail}`}>{site.contact.careersEmail}</a> with your name and the role in the subject, or paste a link to it in the form.</p>
+        <img class="apply__img" src={unsplash(crewPhoto.id, 800, 600)} alt="" width="800" height="600" loading="lazy" decoding="async" />
+      </div>
+      <div class="form-card">
+        <form id="careers-form" novalidate data-enquiry data-prefix="J" data-subject="Job application" data-success="careers-done" data-key={site.web3formsAccessKey} data-inbox={site.contact.careersEmail} data-site={site.name}>
+          <div class="notice notice--error" role="alert" tabindex="-1" hidden data-error-summary></div>
+          <div class="form-grid form-grid--2">
+            <Field id="j-name" name="name" label="Full name" required autocomplete="name" maxlength={100} />
+            <Field id="j-email" name="email" label="Email" type="email" required autocomplete="email" inputmode="email" maxlength={150} />
+            <Field id="j-phone" name="phone" label="Phone with country code" type="tel" required autocomplete="tel" inputmode="tel" maxlength={24} />
+            <div><Field id="j-role" name="role" label="Role" as="select" options={roleOptions} /></div>
+            <Field id="j-years" name="years" label="Years of marine experience" optional inputmode="numeric" maxlength={3} />
+            <Field id="j-cv" name="cvLink" label="Link to your CV" type="url" optional inputmode="url" maxlength={300} hint="Google Drive, Dropbox or LinkedIn." />
+            <Field class="span-2" id="j-certs" name="certificates" label="Certificates and licences" optional as="textarea" rows={3} maxlength={1500} />
+            <Field class="span-2" id="j-msg" name="message" label="About you" as="textarea" required maxlength={3000} rows={5} hint="Vessels and equipment you have worked on, and where you are based." />
+          </div>
+          <input name="website" type="text" tabindex="-1" autocomplete="off" class="trap" aria-hidden="true" aria-label="Leave this field empty" />
+          <button class="btn btn--primary btn--lg apply__btn" type="submit">Send application</button>
+        </form>
+        <div class="done" id="careers-done" hidden tabindex="-1">
+          <span class="done__icon"><Icon name="check" /></span>
+          <h3>Application sent</h3>
+          <p>Your reference is <strong data-ref></strong>. Thank you for applying.</p>
+          <p hidden data-mailto-note>Your email app should have opened with the application filled in. Press send there to finish.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { initEnquiryForms } from "../scripts/enquiry";
+  const role = new URLSearchParams(location.search).get("role");
+  const sel = document.querySelector<HTMLSelectElement>("#j-role");
+  if (role && sel && Array.from(sel.options).some((o) => o.value === role)) sel.value = role;
+  initEnquiryForms();
+</script>
+
+<style>
+  .h-gap { margin-block-end: 2rem; }
+  .perks { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+  .perks li { padding-block-start: 1.25rem; border-block-start: 3px solid var(--accent); }
+  .perks span { display: inline-grid; place-items: center; inline-size: 48px; block-size: 48px; border-radius: 12px; background: var(--surface-alt); color: var(--link-accent); margin-block-end: 0.75rem; }
+  .perks :global(svg) { inline-size: 26px; block-size: 26px; }
+  .perks h3 { font-size: var(--t-md); margin-block-end: 0.3rem; }
+  .perks p { margin: 0; color: var(--fg-muted); }
+  .roles-head { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-block-end: 2rem; }
+  .roles { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+  .role { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; align-items: center; padding: 1.5rem; border-radius: var(--r-lg); background: var(--surface-raised); border: 1px solid var(--line); }
+  .role h3 { font-size: var(--t-md); }
+  .role__meta { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0.4rem 0 0.6rem; color: var(--fg-muted); font-size: var(--t-sm); }
+  .role__meta span { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .role__meta :global(svg) { inline-size: 16px; block-size: 16px; }
+  .role p:last-child { margin: 0; color: var(--fg-muted); max-width: 70ch; }
+  .apply { display: grid; gap: 3rem; align-items: start; }
+  @media (min-width: 1024px) { .apply { grid-template-columns: 0.8fr 1.2fr; gap: 4.5rem; } }
+  .apply h2 { margin-block-end: 1rem; }
+  .apply__img { margin-block-start: 2rem; border-radius: var(--r-lg); aspect-ratio: 4 / 3; object-fit: cover; inline-size: 100%; }
+  @media (max-width: 1023px) { .apply__img { display: none; } }
+  .form-card { padding: clamp(1.5rem, 1rem + 2.5vw, 2.75rem); border-radius: var(--r-lg); background: var(--surface-raised); border: 1px solid var(--line); box-shadow: var(--e-3); }
+  .form-card .notice { margin-block-end: 1.25rem; }
+  .apply__btn { margin-block-start: 1.5rem; }
+  .done { display: grid; gap: 0.75rem; justify-items: start; }
+  .done:focus { outline: none; }
+  .done__icon { inline-size: 56px; block-size: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--success); color: var(--white); }
+  .done__icon :global(svg) { inline-size: 30px; block-size: 30px; }
+</style>

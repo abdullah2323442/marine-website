@@ -1,0 +1,190 @@
+---
+import Logo from "./Logo.astro";
+import Icon from "./Icon.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+import { primaryNav, isActive } from "../data/nav";
+import { services } from "../data/services";
+import { site } from "../site.config";
+import { useStrings } from "../i18n";
+
+interface Props {
+  /** Transparent over a dark hero until the page scrolls (desktop). */
+  transparent?: boolean;
+  /** Mobile app bar: page title and parent link for the back chevron. */
+  title?: string | undefined;
+  back?: string | undefined;
+}
+const { transparent = false, title, back } = Astro.props;
+const t = useStrings();
+const path = Astro.url.pathname;
+---
+
+<header class:list={["header", { "header--transparent": transparent }]} data-header>
+  <div class="page header__bar">
+    <!-- Mobile: back chevron + contextual title on inner pages -->
+    {
+      back ? (
+        <div class="header__context">
+          <a class="header__back" href={back} aria-label={t.nav.back}>
+            <Icon name="chevron-left" />
+          </a>
+          <span class="header__title">{title}</span>
+        </div>
+      ) : null
+    }
+    <div class:list={["header__brand", { "header__brand--desktop-only": !!back }]}>
+      <Logo />
+    </div>
+
+    <nav class="header__nav" aria-label={t.nav.main}>
+      <ul role="list">
+        {
+          primaryNav.map((item) =>
+            item.href === "/services/" ? (
+              <li class="mega" data-mega>
+                <button
+                  class="header__link mega__trigger"
+                  type="button"
+                  aria-expanded="false"
+                  aria-controls="mega-services"
+                  aria-current={isActive(path, item.href) ? "page" : undefined}
+                >
+                  {item.label}
+                  <Icon name="chevron-down" />
+                </button>
+                <div class="mega__panel" id="mega-services" hidden>
+                  <div class="page mega__inner">
+                    <ul class="mega__grid" role="list">
+                      {services.map((s) => (
+                        <li>
+                          <a class="mega__item" href={`/services/${s.slug}/`}>
+                            <span class="mega__icon"><Icon name={s.icon} /></span>
+                            <span>
+                              <span class="mega__name">{s.title}</span>
+                              <span class="mega__text">{s.summary}</span>
+                            </span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                    <aside class="mega__aside">
+                      <p class="mega__aside-h">Not sure what you need?</p>
+                      <p>Describe the problem and we will tell you which service fits, with a price.</p>
+                      <a class="btn btn--primary btn--sm" href="/quote/">{t.cta.quote}</a>
+                      <a class="text-link" href="/services/">{t.nav.allServices}<Icon name="arrow-right" /></a>
+                      <p class="mega__emergency">
+                        24/7 emergency <a href={`tel:${site.contact.emergencyLink}`}>{site.contact.emergencyDisplay}</a>
+                      </p>
+                    </aside>
+                  </div>
+                </div>
+              </li>
+            ) : (
+              <li>
+                <a class="header__link" href={item.href} aria-current={isActive(path, item.href) ? "page" : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ),
+          )
+        }
+      </ul>
+    </nav>
+
+    <div class="header__actions">
+      <ThemeToggle variant="icon" />
+      <a class="header__call" href={`tel:${site.contact.phoneLink}`} aria-label={`${t.cta.call} ${site.contact.phoneDisplay}`}>
+        <Icon name="phone" />
+      </a>
+      <a class="btn btn--primary btn--sm header__cta" href="/quote/" data-magnetic>{t.cta.quote}</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .header {
+    position: sticky; inset-block-start: 0; z-index: 200;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: saturate(1.6) blur(14px);
+    -webkit-backdrop-filter: saturate(1.6) blur(14px);
+    border-block-end: 1px solid var(--line);
+    transition: background-color var(--d-base) var(--ease), border-color var(--d-base), translate var(--d-base) var(--ease-emph), color var(--d-base);
+  }
+  .header__bar { display: flex; align-items: center; gap: 1rem; block-size: var(--header-h); }
+  .header__brand { margin-inline-end: auto; }
+
+  /* Transparent over hero (desktop only, until scrolled) */
+  @media (min-width: 1024px) {
+    .header--transparent:not(.is-solid) {
+      position: fixed; inset-inline: 0; background: transparent; border-color: transparent;
+      backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--white); --fg: var(--white); --line-strong: rgb(255 255 255 / 0.4);
+    }
+    .header--transparent.is-solid { position: fixed; inset-inline: 0; }
+  }
+
+  .header__nav { display: none; }
+  .header__nav > ul { display: flex; gap: 0.15rem; margin: 0; padding: 0; list-style: none; }
+  .header__link {
+    display: inline-flex; align-items: center; gap: 0.3rem; min-block-size: 44px; padding: 0.5rem 0.8rem;
+    font-weight: 500; font-size: 0.98rem; color: var(--fg); text-decoration: none; background: none; border: 0; cursor: pointer;
+    border-radius: var(--r-pill); transition: background-color var(--d-fast);
+  }
+  .header__link:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--fg); }
+  .header__link[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
+  .header__link :global(svg) { inline-size: 16px; block-size: 16px; transition: rotate var(--d-base) var(--ease); }
+  .mega__trigger[aria-expanded="true"] :global(svg) { rotate: 180deg; }
+
+  .header__actions { display: flex; align-items: center; gap: 0.35rem; }
+  .header__call {
+    display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 50%;
+    color: var(--fg); border: 1px solid var(--line-strong);
+  }
+  .header__call :global(svg) { inline-size: 20px; block-size: 20px; }
+  .header__cta { display: none; }
+
+  /* Mobile app bar */
+  .header__context { display: flex; align-items: center; gap: 0.25rem; min-inline-size: 0; margin-inline-end: auto; }
+  .header__back { display: grid; place-items: center; inline-size: 44px; block-size: 44px; margin-inline-start: -10px; color: var(--fg); border-radius: 50%; }
+  .header__back:active { background: color-mix(in srgb, var(--fg) 10%, transparent); }
+  .header__back :global(svg) { inline-size: 26px; block-size: 26px; }
+  [dir="rtl"] .header__back :global(svg) { scale: -1 1; }
+  .header__title { font-family: var(--font-display); font-weight: 560; font-size: 1.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .header__brand--desktop-only { display: none; }
+
+  @media (max-width: 1023px) {
+    .header.is-hidden { translate: 0 -100%; }
+    .header__actions :global(.theme-toggle) { display: none; }
+  }
+
+  @media (min-width: 1024px) {
+    .header__nav { display: block; }
+    .header__cta { display: inline-flex; margin-inline-start: 0.4rem; }
+    .header__context { display: none; }
+    .header__brand--desktop-only { display: block; }
+    .header__call { display: none; }
+  }
+
+  /* Mega-menu */
+  .mega__panel {
+    position: absolute; inset-inline: 0; inset-block-start: 100%;
+    background: var(--surface-raised); color: var(--fg); border-block: 1px solid var(--line); box-shadow: var(--e-3);
+    --fg: var(--navy-900);
+    animation: mega-in var(--d-base) var(--ease);
+  }
+  :global(:root[data-theme="dark"]) .mega__panel { --fg: #edf2f8; }
+  @keyframes mega-in { from { opacity: 0; translate: 0 -6px; } }
+  .mega__inner { display: grid; grid-template-columns: 1fr 300px; gap: 2.5rem; padding-block: 2rem 2.25rem; }
+  .mega__grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.25rem 1rem; margin: 0; padding: 0; list-style: none; }
+  .mega__item { display: flex; gap: 0.9rem; padding: 0.8rem; border-radius: var(--r-md); text-decoration: none; color: var(--fg); }
+  .mega__item:hover { background: var(--surface-alt); color: var(--fg); }
+  .mega__icon { flex: none; inline-size: 44px; block-size: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--navy-900); color: var(--accent-hover); }
+  .mega__icon :global(svg) { inline-size: 24px; block-size: 24px; }
+  .mega__name { display: block; font-weight: 600; }
+  .mega__text { display: block; font-size: var(--t-sm); color: var(--fg-muted); line-height: 1.4; margin-block-start: 0.15rem; }
+  .mega__aside { padding: 1.5rem; border-radius: var(--r-lg); background: var(--surface-alt); display: grid; gap: 0.6rem; align-content: start; }
+  .mega__aside p { margin: 0; color: var(--fg-muted); font-size: var(--t-sm); }
+  .mega__aside .mega__aside-h { font-family: var(--font-display); font-size: var(--t-md); color: var(--fg); }
+  .mega__aside .btn { justify-self: start; margin-block-start: 0.4rem; }
+  .mega__emergency { border-block-start: 1px solid var(--line); padding-block-start: 0.75rem; margin-block-start: 0.25rem !important; }
+  .mega__emergency a { color: var(--fg); font-weight: 600; }
+</style>

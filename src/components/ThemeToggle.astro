@@ -1,0 +1,53 @@
+---
+/** Light / dark / match-device control. State is applied before paint by the inline script in Base.astro. */
+import Icon from "./Icon.astro";
+import { useStrings } from "../i18n";
+
+interface Props {
+  variant?: "icon" | "segmented";
+}
+const { variant = "icon" } = Astro.props;
+const t = useStrings();
+---
+
+{
+  variant === "icon" ? (
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label={`${t.theme.label}: ${t.theme.dark}`} aria-pressed="false">
+      <Icon name="moon" class="theme-toggle__moon" />
+      <Icon name="sun" class="theme-toggle__sun" />
+    </button>
+  ) : (
+    <fieldset class="theme-seg">
+      <legend>{t.theme.label}</legend>
+      <div class="theme-seg__opts">
+        <label><input type="radio" name="theme-choice" value="light" data-theme-choice /><Icon name="sun" />{t.theme.light}</label>
+        <label><input type="radio" name="theme-choice" value="dark" data-theme-choice /><Icon name="moon" />{t.theme.dark}</label>
+        <label><input type="radio" name="theme-choice" value="system" data-theme-choice />{t.theme.system}</label>
+      </div>
+    </fieldset>
+  )
+}
+
+<style>
+  .theme-toggle {
+    display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 50%;
+    border: 1px solid var(--line-strong); background: transparent; color: var(--fg); cursor: pointer;
+  }
+  .theme-toggle:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); }
+  .theme-toggle :global(svg) { inline-size: 20px; block-size: 20px; grid-area: 1 / 1; transition: opacity var(--d-base), rotate var(--d-base) var(--ease); }
+  .theme-toggle :global(.theme-toggle__sun) { opacity: 0; rotate: -60deg; }
+  :global(:root[data-theme="dark"]) .theme-toggle :global(.theme-toggle__sun) { opacity: 1; rotate: 0deg; }
+  :global(:root[data-theme="dark"]) .theme-toggle :global(.theme-toggle__moon) { opacity: 0; rotate: 60deg; }
+
+  .theme-seg { border: 0; margin: 0; padding: 0; }
+  .theme-seg legend { font-weight: 600; margin-block-end: 0.6rem; padding: 0; }
+  .theme-seg__opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: var(--r-pill); background: var(--surface-alt); }
+  .theme-seg label {
+    position: relative; display: flex; align-items: center; justify-content: center; gap: 0.35rem; min-block-size: 44px;
+    border-radius: var(--r-pill); font-size: 0.9rem; font-weight: 500; cursor: pointer; text-align: center; line-height: 1.15; padding-inline: 0.4rem;
+  }
+  .theme-seg label :global(svg) { inline-size: 17px; block-size: 17px; flex: none; }
+  .theme-seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .theme-seg label:has(input:checked) { background: var(--surface-raised); box-shadow: var(--e-2); }
+  .theme-seg label:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 1px; }
+</style>

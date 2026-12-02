@@ -1,0 +1,44 @@
+---
+/**
+ * Scrolling trust bar. Uses sample logos from logoipsum.com (see trustLogos in src/data/company.ts)
+ * until the client supplies real logos with permission. Logos are one colour until hovered.
+ */
+import Placeholder from "./Placeholder.astro";
+import { trustLogos } from "../data/company";
+
+const HEIGHT = 34;
+const sized = trustLogos.map((l) => ({ ...l, w: Math.round((l.width / l.height) * HEIGHT) }));
+---
+
+<section class="trust section--tight" aria-labelledby="trust-h">
+  <div class="page trust__head">
+    <h2 id="trust-h" class="trust__h">Trusted by owners, managers and class societies</h2>
+    <Placeholder note="Sample logos" />
+  </div>
+  <div class="marquee" tabindex="0" role="region" aria-label="Client and certification logos">
+    <ul class="marquee__track" role="list">
+      {sized.map((l) => <li class="trust__logo"><img src={l.file} alt={l.name} width={l.w} height={HEIGHT} loading="lazy" decoding="async" /></li>)}
+      {sized.map((l) => <li class="trust__logo" aria-hidden="true"><img src={l.file} alt="" width={l.w} height={HEIGHT} loading="lazy" decoding="async" /></li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .trust { border-block-end: 1px solid var(--line); }
+  .trust__head { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: center; margin-block-end: 1.75rem; }
+  .trust__h { font-family: var(--font-body); font-size: var(--t-sm); font-weight: 500; color: var(--fg-muted); text-align: center; }
+  .marquee__track { list-style: none; margin: 0; padding-inline: 0; align-items: center; gap: clamp(2.5rem, 2rem + 3vw, 4.5rem); }
+  .trust__logo { display: flex; align-items: center; flex: none; min-block-size: 48px; }
+  .trust__logo img {
+    block-size: 34px; inline-size: auto; max-inline-size: none;
+    /* one colour (navy-grey) until hover, then the logo's own colours */
+    filter: grayscale(1) brightness(0.35) contrast(1.2); opacity: 0.6;
+    transition: filter var(--d-base) var(--ease), opacity var(--d-base) var(--ease);
+  }
+  .trust__logo:hover img { filter: none; opacity: 1; }
+  /* Dark theme: white silhouettes, staying white on hover so dark logo colours never vanish */
+  :global(:root[data-theme="dark"]) .trust__logo img { filter: grayscale(1) brightness(0) invert(1); opacity: 0.55; }
+  :global(:root[data-theme="dark"]) .trust__logo:hover img { filter: grayscale(1) brightness(0) invert(1); opacity: 1; }
+  @media (hover: none) { .trust__logo img { opacity: 0.75; } }
+  .marquee:focus-visible { outline-offset: -3px; }
+</style>
