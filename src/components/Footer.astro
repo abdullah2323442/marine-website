@@ -1,66 +1,65 @@
 ---
 import Logo from "./Logo.astro";
 import Icon from "./Icon.astro";
-import { site, whatsappLink } from "../site.config";
+import { site } from "../site.config";
 import { services } from "../data/services";
-import { certifications } from "../data/company";
 import { legalNav } from "../data/nav";
 import { useStrings } from "../i18n";
 
 const t = useStrings();
 const year = new Date().getFullYear();
 const a = site.contact.address;
+const social = [
+  { href: site.social.linkedin, label: "LinkedIn", icon: "linkedin" as const },
+  { href: site.social.facebook, label: "Facebook", icon: "facebook" as const },
+].filter((s) => s.href);
 ---
 
-<footer class="footer section--deep grain">
+<footer class="footer section--deep">
   <div class="page footer__top">
     <div class="footer__brand">
       <Logo tone="light" />
-      <p>{site.tagline} Ship repair, technical services, spares and supply for vessels in port and at anchor.</p>
-      <div class="footer__social">
-        {site.social.linkedin && <a href={site.social.linkedin} aria-label="LinkedIn"><Icon name="linkedin" /></a>}
-        {site.social.facebook && <a href={site.social.facebook} aria-label="Facebook"><Icon name="facebook" /></a>}
-        <a href={whatsappLink()} aria-label="WhatsApp"><Icon name="whatsapp" /></a>
-        <a href={`mailto:${site.contact.email}`} aria-label="Email"><Icon name="mail" /></a>
-      </div>
+      <p>{site.tagline}</p>
+      {social.length > 0 && (
+        <div class="footer__social">
+          {social.map((s) => <a href={s.href} aria-label={s.label}><Icon name={s.icon} /></a>)}
+        </div>
+      )}
     </div>
 
-    <nav class="footer__col" aria-labelledby="f-services">
+    <nav aria-labelledby="f-services">
       <h2 id="f-services" class="footer__h">Services</h2>
       <ul role="list">{services.map((s) => <li><a href={`/services/${s.slug}/`}>{s.title}</a></li>)}</ul>
     </nav>
 
-    <nav class="footer__col" aria-labelledby="f-company">
+    <nav aria-labelledby="f-company">
       <h2 id="f-company" class="footer__h">Company</h2>
       <ul role="list">
         <li><a href="/about/">About us</a></li>
         <li><a href="/projects/">Projects</a></li>
         <li><a href="/industries/">Industries</a></li>
         <li><a href="/quality-safety/">Quality and safety</a></li>
+        <li><a href="/gallery/">Gallery</a></li>
         <li><a href="/insights/">Insights</a></li>
         <li><a href="/careers/">Careers</a></li>
-        <li><a href="/gallery/">Gallery</a></li>
       </ul>
     </nav>
 
-    <div class="footer__col">
-      <h2 class="footer__h">Contact</h2>
+    <div>
+      <h2 class="footer__h">Office</h2>
       <address>
         <span>{a.street}</span><span>{a.city}, {a.country}</span>
       </address>
       <ul role="list">
         <li><a href={`tel:${site.contact.phoneLink}`}>{site.contact.phoneDisplay}</a></li>
         <li><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></li>
+        {/* Hidden on pages whose closing section already shows the emergency line. */}
         <li class="footer__emergency">
           <span>24/7 emergency</span>
           <a href={`tel:${site.contact.emergencyLink}`}>{site.contact.emergencyDisplay}</a>
         </li>
       </ul>
     </div>
-  </div>
-
-  <div class="page footer__certs" aria-label="Certifications and approvals">
-    {certifications.map((c) => <span class="footer__cert"><Icon name={c.icon} />{c.name}</span>)}
   </div>
 
   <div class="page footer__base">
@@ -73,32 +72,35 @@ const a = site.contact.address;
 </footer>
 
 <style>
-  .footer { padding-block: clamp(3.5rem, 2.5rem + 4vw, 6rem) 0; font-size: 0.97rem; overflow: hidden; }
-  .footer__top { position: relative; z-index: 2; display: grid; gap: 2.5rem 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); padding-block-end: 3rem; }
-  @media (min-width: 1024px) { .footer__top { grid-template-columns: 1.5fr 1.3fr 0.9fr 1.1fr; } }
-  .footer__brand p { margin: 1.25rem 0; max-width: 34ch; }
-  .footer__h { font-family: var(--font-body); font-size: 0.95rem; font-weight: 600; color: var(--white); margin-block-end: 0.9rem; letter-spacing: 0.01em; }
+  .footer { padding-block-start: clamp(3.5rem, 2.5rem + 3vw, 5rem); border-block-start: 1px solid var(--line); font-size: var(--t-sm); }
+  .footer__top { display: grid; gap: 2.5rem 2rem; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block-end: 3.5rem; }
+  .footer__brand { grid-column: 1 / -1; }
+  @media (max-width: 479px) { .footer__top { grid-template-columns: minmax(0, 1fr); } }
+  @media (min-width: 1024px) {
+    .footer__top { grid-template-columns: 1.4fr 1.3fr 0.9fr 1.1fr; }
+    .footer__brand { grid-column: auto; }
+  }
+  .footer__brand p { margin: 1.25rem 0; max-width: 26ch; font-family: var(--font-display); font-size: var(--t-md); line-height: 1.4; color: var(--white); }
+  .footer__h { font-family: var(--font-body); font-size: var(--t-sm); font-weight: 500; color: var(--steel-300); margin-block-end: 1rem; }
   .footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
-  .footer a { color: #d7e1ec; text-decoration: none; display: inline-block; padding-block: 0.3rem; }
+  .footer a { color: var(--white); text-decoration: none; display: inline-block; padding-block: 0.3rem; overflow-wrap: anywhere; }
   .footer a:hover { color: var(--white); text-decoration: underline; }
-  address { font-style: normal; display: grid; margin-block-end: 0.6rem; }
-  .footer__emergency { margin-block-start: 0.6rem; padding-block-start: 0.6rem; border-block-start: 1px solid var(--line); }
-  .footer__emergency span { display: block; font-size: var(--t-xs); color: var(--steel-300); }
-  .footer__emergency a { color: var(--accent-hover); font-weight: 600; font-size: 1.1rem; }
+  address { font-style: normal; display: grid; margin-block-end: 0.6rem; color: var(--white); }
+  .footer__emergency { margin-block-start: 0.75rem; }
+  .footer__emergency span { display: block; color: var(--steel-300); }
+  :global(body:has([data-closing])) .footer__emergency { display: none; }
   .footer__social { display: flex; gap: 0.5rem; }
-  .footer__social a { inline-size: 44px; block-size: 44px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; padding: 0; }
+  .footer__social a { inline-size: 2.75rem; block-size: 2.75rem; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; padding: 0; }
   .footer__social a:hover { background: var(--white); color: var(--navy-900); }
-  .footer__social :global(svg) { inline-size: 18px; block-size: 18px; }
-  .footer__certs { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; padding-block: 1.25rem; border-block-start: 1px solid var(--line); font-size: var(--t-sm); color: var(--steel-300); }
-  .footer__cert { display: inline-flex; align-items: center; gap: 0.4rem; }
-  .footer__cert :global(svg) { inline-size: 18px; block-size: 18px; color: var(--accent-hover); }
-  .footer__base { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; padding-block: 1.25rem 1.75rem; border-block-start: 1px solid var(--line); font-size: var(--t-sm); }
+  .footer__social :global(svg) { inline-size: 1.125rem; block-size: 1.125rem; }
+  .footer__base { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 2rem; padding-block: 1.5rem 2rem; border-block-start: 1px solid var(--line); color: var(--steel-300); }
   .footer__base ul { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+  .footer__base a { color: var(--steel-300); }
   .footer__top-btn {
-    margin-inline-start: auto; display: inline-flex; align-items: center; gap: 0.4rem; min-block-size: 44px; padding: 0 1rem;
+    margin-inline-start: auto; display: inline-flex; align-items: center; gap: 0.4rem; min-block-size: 2.75rem; padding: 0 1.1rem;
     background: none; border: 1px solid var(--line); border-radius: var(--r-pill); color: var(--white); cursor: pointer; font-weight: 500;
   }
-  .footer__top-btn :global(svg) { inline-size: 18px; block-size: 18px; rotate: -90deg; }
+  .footer__top-btn :global(svg) { inline-size: 1.125rem; block-size: 1.125rem; rotate: -90deg; }
   .footer__top-btn:hover { background: var(--white); color: var(--navy-900); }
   @media (max-width: 1023px) { .footer__base { padding-block-end: 6rem; } }
 </style>

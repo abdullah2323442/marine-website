@@ -30,6 +30,22 @@ window.addEventListener("scroll", () => {
 }, { passive: true });
 onScroll();
 
+/* ---------- Closing section: it has its own WhatsApp action, so floating extras step aside ---------- */
+const closing = document.querySelector("[data-closing]");
+const footer = document.querySelector("footer");
+if (closing && footer && "IntersectionObserver" in window) {
+  const visible = new Set<Element>();
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
+      document.body.classList.toggle("at-closing", visible.size > 0);
+    },
+    { rootMargin: "0px 0px -20% 0px" },
+  );
+  io.observe(closing);
+  io.observe(footer);
+}
+
 /* ---------- Mega-menu ---------- */
 document.querySelectorAll<HTMLElement>("[data-mega]").forEach((mega) => {
   const trigger = mega.querySelector<HTMLButtonElement>(".mega__trigger")!;

@@ -88,7 +88,7 @@ const more = projects.filter((x) => x.slug !== p.slug).slice(0, 3);
 
 <style>
   .pd { display: grid; gap: 3rem; align-items: start; }
-  @media (min-width: 1024px) { .pd { grid-template-columns: 320px 1fr; gap: 5rem; } .pd__facts { position: sticky; inset-block-start: calc(var(--header-h) + 1.5rem); } }
+  @media (min-width: 1024px) { .pd { grid-template-columns: 20rem 1fr; gap: 5rem; } .pd__facts { position: sticky; inset-block-start: calc(var(--header-h) + 1.5rem); } }
   .pd__facts { padding: 1.5rem; border-radius: var(--r-lg); background: var(--surface-alt); }
   .pd__facts dl { margin: 0 0 1.5rem; display: grid; }
   .pd__facts dl div { display: grid; grid-template-columns: 7rem 1fr; gap: 0.5rem; padding: 0.7rem 0; border-block-end: 1px solid var(--line); }
@@ -107,7 +107,7 @@ const more = projects.filter((x) => x.slug !== p.slug).slice(0, 3);
   .ba__tag { position: absolute; z-index: 2; inset-block-start: 1rem; padding: 0.25rem 0.7rem; border-radius: var(--r-pill); font-size: var(--t-xs); font-weight: 700; background: rgb(5 11 22 / 0.75); color: var(--white); }
   .ba__tag--b { inset-inline-start: 1rem; }
   .ba__tag--a { inset-inline-end: 1rem; background: var(--accent); color: var(--navy-950); }
-  .ba__control input { inline-size: 100%; margin-block-start: 1rem; accent-color: var(--accent-pressed); min-block-size: 44px; }
+  .ba__control input { inline-size: 100%; margin-block-start: 1rem; accent-color: var(--accent-pressed); min-block-size: 2.75rem; }
   .ba figcaption { font-size: var(--t-sm); color: var(--fg-muted); }
   .more-h { margin-block-end: 2rem; }
   .more-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }

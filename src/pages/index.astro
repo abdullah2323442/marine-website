@@ -14,7 +14,6 @@ import CoverageMap from "../components/CoverageMap.astro";
 import Testimonials from "../components/Testimonials.astro";
 import Faq from "../components/Faq.astro";
 import InsightCard from "../components/InsightCard.astro";
-import EmergencyBand from "../components/EmergencyBand.astro";
 import CtaBand from "../components/CtaBand.astro";
 import { site, whatsappLink } from "../site.config";
 import { services } from "../data/services";
@@ -274,10 +273,7 @@ const heroSrcset = srcset(heroPhoto.id, [480, 768, 1080, 1440, 1920, 2560], 3 / 
     </div>
   </section>
 
-  <!-- 16. Emergency -->
-  <EmergencyBand />
-
-  <!-- 17. Final CTA -->
+  <!-- 16. Closing: quote and 24/7 line -->
   <CtaBand />
 
   <Lightbox />
@@ -325,7 +321,7 @@ const heroSrcset = srcset(heroPhoto.id, [480, 768, 1080, 1440, 1920, 2560], 3 / 
   .hero__secondary:hover { --bg: var(--white); --fg-btn: var(--navy-900); --bd: var(--white); }
   .hero__status {
     display: flex; flex-wrap: wrap; gap: 1rem 3rem; margin: clamp(2.5rem, 1rem + 5vh, 4.5rem) 0 0; padding-block-start: 1.25rem;
-    border-block-start: 1px solid rgb(255 255 255 / 0.18); max-width: 720px;
+    border-block-start: 1px solid rgb(255 255 255 / 0.18); max-width: 45rem;
   }
   .hero__status dt { font-size: var(--t-xs); color: var(--steel-300); }
   .hero__status dd { margin: 0.2rem 0 0; color: var(--white); font-weight: 600; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
@@ -349,8 +345,8 @@ const heroSrcset = srcset(heroPhoto.id, [480, 768, 1080, 1440, 1920, 2560], 3 / 
   .about-t__text :global(h2) { font-size: var(--t-2xl); }
   .pillars { list-style: none; margin: 2rem 0; padding: 0; display: grid; gap: 1.25rem; }
   .pillar { display: flex; gap: 1rem; align-items: start; }
-  .pillar__icon { flex: none; inline-size: 44px; block-size: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-alt); color: var(--link-accent); }
-  .pillar__icon :global(svg) { inline-size: 24px; block-size: 24px; }
+  .pillar__icon { flex: none; inline-size: 2.75rem; block-size: 2.75rem; border-radius: 12px; display: grid; place-items: center; background: var(--surface-alt); color: var(--link-accent); }
+  .pillar__icon :global(svg) { inline-size: 1.5rem; block-size: 1.5rem; }
   .pillar h3 { font-size: var(--t-md); margin-block-end: 0.2rem; }
   .pillar p { margin: 0; color: var(--fg-muted); font-size: 0.98rem; max-width: 54ch; }
   .about-t__media { position: relative; }
@@ -378,9 +374,9 @@ const heroSrcset = srcset(heroPhoto.id, [480, 768, 1080, 1440, 1920, 2560], 3 / 
   .bento__cell.section--dark { background: radial-gradient(120% 120% at 100% 0%, var(--navy-600), var(--navy-900) 60%); border-color: transparent; }
   .bento__cell--lg h3 { font-size: var(--t-xl); }
   .bento__cell p { margin: 0; color: var(--fg-muted); max-width: 46ch; }
-  .bento__icon { inline-size: 52px; block-size: 52px; border-radius: 14px; display: grid; place-items: center; background: var(--surface-alt); color: var(--link-accent); margin-block-end: 0.5rem; }
+  .bento__icon { inline-size: 3.25rem; block-size: 3.25rem; border-radius: 14px; display: grid; place-items: center; background: var(--surface-alt); color: var(--link-accent); margin-block-end: 0.5rem; }
   .section--dark .bento__icon { background: rgb(255 255 255 / 0.08); }
-  .bento__icon :global(svg) { inline-size: 28px; block-size: 28px; }
+  .bento__icon :global(svg) { inline-size: 1.75rem; block-size: 1.75rem; }
   .bento__cta { margin-block-start: auto; align-self: flex-start; }
 
   /* ---------- Process ---------- */
@@ -393,7 +389,7 @@ const heroSrcset = srcset(heroPhoto.id, [480, 768, 1080, 1440, 1920, 2560], 3 / 
   .step:last-child::after { display: none; }
   .step__n { font-family: var(--font-body); font-stretch: 62%; font-weight: 800; font-size: 2.2rem; line-height: 1; color: var(--link-accent); }
   .step__icon { position: absolute; inset-block-start: 1.4rem; inset-inline-end: 1.25rem; color: var(--fg-muted); }
-  .step__icon :global(svg) { inline-size: 28px; block-size: 28px; }
+  .step__icon :global(svg) { inline-size: 1.75rem; block-size: 1.75rem; }
   .step h3 { font-size: var(--t-md); }
   .step p { margin: 0; color: var(--fg-muted); font-size: 0.96rem; }
 
@@ -417,11 +413,11 @@ const heroSrcset = srcset(heroPhoto.id, [480, 768, 1080, 1440, 1920, 2560], 3 / 
   .cert-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
   .cert { display: flex; gap: 1rem; align-items: center; padding: 1.25rem; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--surface-raised); }
   .cert__seal {
-    flex: none; inline-size: 64px; block-size: 64px; border-radius: 50%; display: grid; place-items: center;
+    flex: none; inline-size: 4rem; block-size: 4rem; border-radius: 50%; display: grid; place-items: center;
     background: radial-gradient(circle, var(--navy-800) 58%, transparent 60%), conic-gradient(var(--accent) 0 25%, var(--navy-600) 0 50%, var(--accent) 0 75%, var(--navy-600) 0);
     color: var(--white);
   }
-  .cert__seal :global(svg) { inline-size: 28px; block-size: 28px; }
+  .cert__seal :global(svg) { inline-size: 1.75rem; block-size: 1.75rem; }
   .cert h3 { font-family: var(--font-body); font-size: 0.98rem; font-weight: 600; line-height: 1.3; }
   .cert p { margin: 0.2rem 0 0; font-size: var(--t-sm); color: var(--fg-muted); }
 

@@ -3,7 +3,7 @@
 A fast, accessible company site and installable web app for a marine services business. It is built with [Astro](https://astro.build) and TypeScript and outputs plain static files. It is hosted free on **GitHub Pages** with your own domain, and the same files work on any shared host.
 
 - **31 pages:**
-  - Home (17 sections plus the footer)
+  - Home (16 sections plus the footer)
   - Services, plus a page for each of the 7 services
   - Industries
   - Projects, plus 4 case-study pages

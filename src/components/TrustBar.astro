@@ -28,9 +28,9 @@ const sized = trustLogos.map((l) => ({ ...l, w: Math.round((l.width / l.height) 
   .trust__head { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: center; margin-block-end: 1.75rem; }
   .trust__h { font-family: var(--font-body); font-size: var(--t-sm); font-weight: 500; color: var(--fg-muted); text-align: center; }
   .marquee__track { list-style: none; margin: 0; padding-inline: 0; align-items: center; gap: clamp(2.5rem, 2rem + 3vw, 4.5rem); }
-  .trust__logo { display: flex; align-items: center; flex: none; min-block-size: 48px; }
+  .trust__logo { display: flex; align-items: center; flex: none; min-block-size: 3rem; }
   .trust__logo img {
-    block-size: 34px; inline-size: auto; max-inline-size: none;
+    block-size: 2.125rem; inline-size: auto; max-inline-size: none;
     /* one colour (navy-grey) until hover, then the logo's own colours */
     filter: grayscale(1) brightness(0.35) contrast(1.2); opacity: 0.6;
     transition: filter var(--d-base) var(--ease), opacity var(--d-base) var(--ease);

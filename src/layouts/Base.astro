@@ -158,18 +158,19 @@ const csp = [
   .wa-fab {
     position: fixed; z-index: 240; inset-inline-end: 1rem;
     inset-block-end: calc(var(--tabbar-h) + var(--safe-b) + 0.9rem);
-    display: inline-flex; align-items: center; gap: 0.5rem; min-block-size: 52px; padding: 0 1.1rem 0 0.85rem;
+    display: inline-flex; align-items: center; gap: 0.5rem; min-block-size: 3.25rem; padding: 0 1.1rem 0 0.85rem;
     border-radius: var(--r-pill); background: var(--wa); color: #04210f; text-decoration: none; font-weight: 700;
     box-shadow: 0 12px 28px -10px rgb(5 11 22 / 0.55); transition: padding var(--d-base) var(--ease), transform var(--d-fast);
   }
   .wa-fab:hover { color: #04210f; background: #2bc766; }
   .wa-fab:active { transform: scale(0.95); }
-  .wa-fab :global(svg) { inline-size: 26px; block-size: 26px; flex: none; }
+  .wa-fab :global(svg) { inline-size: 1.625rem; block-size: 1.625rem; flex: none; }
   .wa-fab__label { overflow: hidden; white-space: nowrap; max-inline-size: 8rem; transition: max-inline-size var(--d-base) var(--ease), opacity var(--d-base); }
   .wa-fab.is-compact { padding: 0 0.85rem; }
   .wa-fab.is-compact .wa-fab__label { max-inline-size: 0; opacity: 0; }
   @media (min-width: 1024px) { .wa-fab { inset-block-end: 1.5rem; inset-inline-end: 1.5rem; } }
   :global(body.sheet-open) .wa-fab { visibility: hidden; }
+  :global(body.at-closing) .wa-fab, :global(body.at-closing) .install { visibility: hidden; }
 
   .install {
     position: fixed; z-index: 260; inset-inline: 0.75rem; inset-block-end: calc(var(--tabbar-h) + var(--safe-b) + 0.75rem);
@@ -178,8 +179,8 @@ const csp = [
     animation: toast-in var(--d-base) var(--ease-emph);
   }
   .install[hidden] { display: none; }
-  .install__icon { inline-size: 44px; block-size: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--accent); color: var(--navy-950); }
-  .install__icon :global(svg) { inline-size: 24px; block-size: 24px; }
+  .install__icon { inline-size: 2.75rem; block-size: 2.75rem; border-radius: 12px; display: grid; place-items: center; background: var(--accent); color: var(--navy-950); }
+  .install__icon :global(svg) { inline-size: 1.5rem; block-size: 1.5rem; }
   .install__title { margin: 0; font-weight: 700; }
   .install__text { margin: 0.15rem 0 0; font-size: var(--t-sm); color: var(--steel-300); }
   .install__actions { grid-column: 1 / -1; display: flex; gap: 0.5rem; justify-content: end; margin-block-start: 0.5rem; }

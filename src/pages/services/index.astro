@@ -4,7 +4,6 @@ import PageHero from "../../components/PageHero.astro";
 import SectionHead from "../../components/SectionHead.astro";
 import ServiceCard from "../../components/ServiceCard.astro";
 import Icon from "../../components/Icon.astro";
-import EmergencyBand from "../../components/EmergencyBand.astro";
 import CtaBand from "../../components/CtaBand.astro";
 import { services } from "../../data/services";
 import { process } from "../../data/company";
@@ -64,7 +63,6 @@ const emergency = services.find((s) => s.slug === "emergency-support");
     </div>
   </section>
 
-  <EmergencyBand />
   <CtaBand title="Not sure which service you need?" text="Describe the problem and we will tell you which service fits, with a price and a time." />
 </Base>
 
@@ -78,12 +76,12 @@ const emergency = services.find((s) => s.slug === "emergency-support");
   .em h2 { margin-block-end: 1rem; }
   .em__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
   .em__list li { display: flex; gap: 1rem; padding: 1.1rem 1.25rem; border-radius: var(--r-md); background: var(--surface-raised); border: 1px solid var(--line); }
-  .em__list :global(svg) { inline-size: 28px; block-size: 28px; color: var(--link-accent); flex: none; }
+  .em__list :global(svg) { inline-size: 1.75rem; block-size: 1.75rem; color: var(--link-accent); flex: none; }
   .em__list div { display: grid; }
   .em__list span { color: var(--fg-muted); font-size: 0.97rem; }
   .flow { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-block-start: 1px solid var(--line); }
   .flow li { display: flex; gap: 1.5rem; padding: 1.5rem 0; border-block-end: 1px solid var(--line); }
-  .flow__n { flex: none; inline-size: 52px; block-size: 52px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-body); font-stretch: 62%; font-weight: 800; font-size: 1.6rem; background: var(--accent); color: var(--navy-950); }
+  .flow__n { flex: none; inline-size: 3.25rem; block-size: 3.25rem; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-body); font-stretch: 62%; font-weight: 800; font-size: 1.6rem; background: var(--accent); color: var(--navy-950); }
   .flow h3 { font-size: var(--t-md); margin-block-end: 0.25rem; }
   .flow p { margin: 0; color: var(--fg-muted); max-width: 70ch; }
 </style>

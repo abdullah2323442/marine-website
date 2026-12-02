@@ -21,14 +21,14 @@ const { tone = "auto", compact = false } = Astro.props;
 </a>
 
 <style>
-  .logo { display: inline-flex; align-items: center; gap: 0.65rem; text-decoration: none; color: var(--fg); min-block-size: 44px; }
+  .logo { display: inline-flex; align-items: center; gap: 0.65rem; text-decoration: none; color: var(--fg); min-block-size: 2.75rem; }
   .logo--light { color: var(--white); }
   .logo:hover { color: inherit; }
-  .logo__mark { inline-size: 38px; block-size: 38px; flex: none; }
+  .logo__mark { inline-size: 2.375rem; block-size: 2.375rem; flex: none; }
   .logo__words { display: grid; line-height: 1.05; }
   .logo__name { font-family: var(--font-display); font-weight: 600; font-size: 1.24rem; letter-spacing: -0.01em; white-space: nowrap; }
   .logo__desc { font-size: 0.76rem; font-stretch: 90%; opacity: 0.72; margin-block-start: 0.18rem; }
-  .logo--compact .logo__mark { inline-size: 32px; block-size: 32px; }
+  .logo--compact .logo__mark { inline-size: 2rem; block-size: 2rem; }
   .logo--compact .logo__name { font-size: 1.08rem; }
   .logo--compact .logo__desc { display: none; }
 </style>

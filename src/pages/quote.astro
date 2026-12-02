@@ -164,7 +164,7 @@ const codes = [
 
 <style>
   .quote__layout { display: grid; gap: 2rem 4rem; }
-  @media (min-width: 1024px) { .quote__layout { grid-template-columns: minmax(0, 1fr) 320px; } .quote__head { grid-column: 1 / -1; } .quote__aside { grid-column: 2; grid-row: 2 / span 2; align-self: start; position: sticky; inset-block-start: calc(var(--header-h) + 1.5rem); } }
+  @media (min-width: 1024px) { .quote__layout { grid-template-columns: minmax(0, 1fr) 20rem; } .quote__head { grid-column: 1 / -1; } .quote__aside { grid-column: 2; grid-row: 2 / span 2; align-self: start; position: sticky; inset-block-start: calc(var(--header-h) + 1.5rem); } }
   .quote__head h1 { margin-block-end: 0.75rem; }
   .qform { min-inline-size: 0; }
   .stepper { margin-block-end: 2rem; }
@@ -172,7 +172,7 @@ const codes = [
   .stepper__bar span { display: block; block-size: 100%; inline-size: 20%; background: var(--accent); border-radius: inherit; transition: inline-size var(--d-base) var(--ease-emph); }
   .stepper__list { display: grid; grid-template-columns: repeat(5, 1fr); list-style: none; margin: 0.9rem 0 0; padding: 0; font-size: var(--t-sm); color: var(--fg-muted); }
   .stepper__list li { display: flex; align-items: center; gap: 0.45rem; }
-  .stepper__list span { inline-size: 26px; block-size: 26px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--line-strong); font-size: var(--t-xs); font-weight: 700; flex: none; }
+  .stepper__list span { inline-size: 1.625rem; block-size: 1.625rem; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--line-strong); font-size: var(--t-xs); font-weight: 700; flex: none; }
   .stepper__list li:global(.is-current) { color: var(--fg); font-weight: 600; }
   .stepper__list li:global(.is-current) span { background: var(--fg); color: var(--surface); border-color: var(--fg); }
   .stepper__list li:global(.is-done) span { background: var(--accent); border-color: var(--accent); color: var(--navy-950); }
@@ -188,19 +188,19 @@ const codes = [
   .qstep__legend:focus { outline: none; }
   .qstep__legend span { font-family: var(--font-body); font-size: var(--t-sm); font-weight: 500; color: var(--fg-muted); }
   .qstep__label { font-weight: 600; margin: 0.5rem 0 0; grid-column: 1 / -1; }
-  .choice :global(svg) { inline-size: 22px; block-size: 22px; color: var(--link-accent); flex: none; }
+  .choice :global(svg) { inline-size: 1.375rem; block-size: 1.375rem; color: var(--link-accent); flex: none; }
   .qstep__photos { display: flex; gap: 1rem; padding: 1rem 1.25rem; border-radius: var(--r-md); background: var(--surface-alt); }
-  .qstep__photos :global(svg) { inline-size: 28px; block-size: 28px; flex: none; color: var(--link-accent); }
+  .qstep__photos :global(svg) { inline-size: 1.75rem; block-size: 1.75rem; flex: none; color: var(--link-accent); }
   .qstep__photos p { margin: 0; color: var(--fg-muted); }
   .phone { display: grid; grid-template-columns: minmax(130px, 0.4fr) 1fr; gap: 1rem; }
-  .check { display: flex; gap: 0.7rem; align-items: center; min-block-size: 44px; cursor: pointer; }
-  .check input { inline-size: 22px; block-size: 22px; accent-color: var(--accent-pressed); }
+  .check { display: flex; gap: 0.7rem; align-items: center; min-block-size: 2.75rem; cursor: pointer; }
+  .check input { inline-size: 1.375rem; block-size: 1.375rem; accent-color: var(--accent-pressed); }
   .qstep__privacy { font-size: var(--t-sm); color: var(--fg-muted); margin: 0; }
   .review { display: grid; margin: 0; border-block-start: 1px solid var(--line); }
   .review :global(div) { display: grid; grid-template-columns: minmax(120px, 0.35fr) 1fr auto; gap: 0.5rem 1rem; padding: 0.9rem 0; border-block-end: 1px solid var(--line); align-items: start; }
   .review :global(dt) { color: var(--fg-muted); font-size: var(--t-sm); }
   .review :global(dd) { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .review :global(button) { background: none; border: 0; color: var(--link-accent); font-weight: 600; cursor: pointer; min-block-size: 32px; text-decoration: underline; }
+  .review :global(button) { background: none; border: 0; color: var(--link-accent); font-weight: 600; cursor: pointer; min-block-size: 2rem; text-decoration: underline; }
   .qform__nav { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; margin-block-start: 2rem; padding-block-start: 1.5rem; border-block-start: 1px solid var(--line); }
   .qform__nav [data-next], .qform__nav [data-submit] { margin-inline-start: auto; }
   :global(html:not(.js)) .qform__nav [data-next], :global(html:not(.js)) .qform__nav [data-back] { display: none; }
@@ -213,8 +213,8 @@ const codes = [
 
   .qdone { padding: clamp(1.5rem, 1rem + 3vw, 3rem); border-radius: var(--r-lg); background: var(--surface-alt); display: grid; gap: 1rem; justify-items: start; }
   .qdone:focus { outline: none; }
-  .qdone__icon { inline-size: 64px; block-size: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--success); color: var(--white); animation: pop var(--d-base) var(--ease-emph); }
-  .qdone__icon :global(svg) { inline-size: 34px; block-size: 34px; }
+  .qdone__icon { inline-size: 4rem; block-size: 4rem; border-radius: 50%; display: grid; place-items: center; background: var(--success); color: var(--white); animation: pop var(--d-base) var(--ease-emph); }
+  .qdone__icon :global(svg) { inline-size: 2.125rem; block-size: 2.125rem; }
   @keyframes pop { from { scale: 0.5; opacity: 0; } }
   .qdone__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 
@@ -222,7 +222,7 @@ const codes = [
   .quote__aside h2 { font-size: var(--t-md); margin-block-end: 0.5rem; }
   .aside-line { display: flex; gap: 0.85rem; align-items: center; padding: 0.7rem 0; color: var(--fg); text-decoration: none; border-block-end: 1px solid var(--line); }
   .aside-line:last-child { border: 0; }
-  .aside-line :global(svg) { inline-size: 24px; block-size: 24px; color: var(--link-accent); flex: none; }
+  .aside-line :global(svg) { inline-size: 1.5rem; block-size: 1.5rem; color: var(--link-accent); flex: none; }
   .aside-line span { display: grid; font-size: var(--t-sm); color: var(--fg-muted); overflow-wrap: anywhere; }
   .aside-line strong { color: var(--fg); font-size: var(--t-base); }
 </style>

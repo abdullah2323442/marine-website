@@ -59,12 +59,12 @@ const moreActive = ["/about/", "/projects/", "/industries/", "/quality-safety/",
     color: var(--fg-muted); text-decoration: none; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.01em;
     transition: color var(--d-fast);
   }
-  .tab__icon { position: relative; display: grid; place-items: center; inline-size: 56px; block-size: 30px; border-radius: var(--r-pill); transition: transform var(--d-fast) var(--ease); }
+  .tab__icon { position: relative; display: grid; place-items: center; inline-size: 3.5rem; block-size: 1.875rem; border-radius: var(--r-pill); transition: transform var(--d-fast) var(--ease); }
   .tab__icon::before {
     content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--accent-tint);
     scale: 0.4 1; opacity: 0; transition: scale var(--d-base) var(--ease-emph), opacity var(--d-base);
   }
-  .tab__icon :global(svg) { position: relative; inline-size: 24px; block-size: 24px; }
+  .tab__icon :global(svg) { position: relative; inline-size: 1.5rem; block-size: 1.5rem; }
   .tab[aria-current="page"] { color: var(--fg); }
   .tab[aria-current="page"] .tab__icon::before { scale: 1; opacity: 1; }
   .tab:active .tab__icon { transform: scale(0.88); }
@@ -72,9 +72,9 @@ const moreActive = ["/about/", "/projects/", "/industries/", "/quality-safety/",
   /* Raised centre action */
   .tab--primary { color: var(--fg); }
   .tab--primary .tab__icon {
-    inline-size: 56px; block-size: 56px; margin-block-start: -26px; border-radius: 50%;
+    inline-size: 3.5rem; block-size: 3.5rem; margin-block-start: -26px; border-radius: 50%;
     background: var(--accent); color: var(--navy-950); box-shadow: 0 10px 24px -8px rgb(255 107 26 / 0.7), 0 0 0 5px var(--surface-raised);
   }
   .tab--primary .tab__icon::before { display: none; }
-  .tab--primary .tab__icon :global(svg) { inline-size: 26px; block-size: 26px; }
+  .tab--primary .tab__icon :global(svg) { inline-size: 1.625rem; block-size: 1.625rem; }
 </style>

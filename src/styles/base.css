@@ -10,6 +10,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html {
+  /* 100% up to 1600px wide, then grows with the screen so large monitors don't get a tiny, narrow page. */
+  font-size: clamp(100%, 0.4643rem + 0.536vw, 175%);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-block-start: calc(var(--header-h) + 1rem);
@@ -84,6 +86,7 @@ ul, ol { padding-inline-start: 1.2em; }
   --fg: var(--fg-on-dark);
   --fg-muted: var(--fg-muted-on-dark);
   --line: var(--line-on-dark);
+  --line-strong: rgb(255 255 255 / 0.32);
   --link-accent: var(--accent-hover);
   --surface-raised: var(--navy-800);
   color-scheme: dark;
@@ -92,7 +95,7 @@ ul, ol { padding-inline-start: 1.2em; }
 
 /* Section heading row */
 .section-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2.5rem; margin-block-end: clamp(2rem, 1.5rem + 2vw, 3.25rem); }
-.section-head__text { max-width: 640px; }
+.section-head__text { max-width: 40rem; }
 .section-head__text p { margin: 0.9rem 0 0; color: var(--fg-muted); font-size: var(--t-md); line-height: 1.5; }
 .section-head--center { justify-content: center; text-align: center; }
 .section-head--center .section-head__text { margin-inline: auto; }
@@ -120,7 +123,7 @@ ul, ol { padding-inline-start: 1.2em; }
   display: inline-flex; align-items: center; gap: 0.4rem;
   font-weight: 600; color: var(--fg); text-decoration: underline;
   text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 0.32em;
-  min-block-size: 44px;
+  min-block-size: 2.75rem;
 }
 .text-link:hover { color: var(--link-accent); }
 .text-link svg { inline-size: 1.1em; block-size: 1.1em; transition: translate var(--d-base) var(--ease); }

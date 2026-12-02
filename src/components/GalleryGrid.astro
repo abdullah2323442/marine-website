@@ -155,10 +155,10 @@ const sizes = "(min-width: 1280px) 400px, (min-width: 1024px) 31vw, (min-width: 
   :global(html:not(.js)) .gal__open img { opacity: 1; }
   .gal__open:global(.is-broken)::after { content: "Photo unavailable"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--fg-muted); font-size: var(--t-sm); }
   .gal__zoom {
-    position: absolute; inset-block-end: 0.75rem; inset-inline-end: 0.75rem; inline-size: 40px; block-size: 40px; border-radius: 50%;
+    position: absolute; inset-block-end: 0.75rem; inset-inline-end: 0.75rem; inline-size: 2.5rem; block-size: 2.5rem; border-radius: 50%;
     display: grid; place-items: center; background: rgb(5 11 22 / 0.65); color: var(--white); opacity: 0; transition: opacity var(--d-base);
   }
-  .gal__zoom :global(svg) { inline-size: 20px; block-size: 20px; }
+  .gal__zoom :global(svg) { inline-size: 1.25rem; block-size: 1.25rem; }
   @media (hover: hover) {
     .gal__open:hover img { scale: 1.04; }
     .gal__open:hover .gal__zoom, .gal__open:focus-visible .gal__zoom { opacity: 1; }

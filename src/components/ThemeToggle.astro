@@ -30,11 +30,11 @@ const t = useStrings();
 
 <style>
   .theme-toggle {
-    display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 50%;
+    display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; border-radius: 50%;
     border: 1px solid var(--line-strong); background: transparent; color: var(--fg); cursor: pointer;
   }
   .theme-toggle:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); }
-  .theme-toggle :global(svg) { inline-size: 20px; block-size: 20px; grid-area: 1 / 1; transition: opacity var(--d-base), rotate var(--d-base) var(--ease); }
+  .theme-toggle :global(svg) { inline-size: 1.25rem; block-size: 1.25rem; grid-area: 1 / 1; transition: opacity var(--d-base), rotate var(--d-base) var(--ease); }
   .theme-toggle :global(.theme-toggle__sun) { opacity: 0; rotate: -60deg; }
   :global(:root[data-theme="dark"]) .theme-toggle :global(.theme-toggle__sun) { opacity: 1; rotate: 0deg; }
   :global(:root[data-theme="dark"]) .theme-toggle :global(.theme-toggle__moon) { opacity: 0; rotate: 60deg; }
@@ -43,10 +43,10 @@ const t = useStrings();
   .theme-seg legend { font-weight: 600; margin-block-end: 0.6rem; padding: 0; }
   .theme-seg__opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: var(--r-pill); background: var(--surface-alt); }
   .theme-seg label {
-    position: relative; display: flex; align-items: center; justify-content: center; gap: 0.35rem; min-block-size: 44px;
+    position: relative; display: flex; align-items: center; justify-content: center; gap: 0.35rem; min-block-size: 2.75rem;
     border-radius: var(--r-pill); font-size: 0.9rem; font-weight: 500; cursor: pointer; text-align: center; line-height: 1.15; padding-inline: 0.4rem;
   }
-  .theme-seg label :global(svg) { inline-size: 17px; block-size: 17px; flex: none; }
+  .theme-seg label :global(svg) { inline-size: 1.0625rem; block-size: 1.0625rem; flex: none; }
   .theme-seg input { position: absolute; opacity: 0; pointer-events: none; }
   .theme-seg label:has(input:checked) { background: var(--surface-raised); box-shadow: var(--e-2); }
   .theme-seg label:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 1px; }

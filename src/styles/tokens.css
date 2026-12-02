@@ -79,8 +79,8 @@
   --ease-emph: cubic-bezier(0.3, 0, 0, 1);
 
   /* Layout */
-  --page: min(100% - 2.5rem, 1280px);
-  --header-h: 76px;
+  --page: min(100% - 2.5rem, 80rem);
+  --header-h: 4.75rem;
   --tabbar-h: 64px;
   --safe-b: env(safe-area-inset-bottom, 0px);
 

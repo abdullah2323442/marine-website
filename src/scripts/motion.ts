@@ -1,6 +1,6 @@
 /**
- * Motion: scroll reveals (once), count-up numbers, gentle parallax, magnetic buttons and the
- * cursor spotlight on dark bands (fine pointers only). All of it is skipped under reduced motion.
+ * Motion: scroll reveals (once), count-up numbers, gentle parallax and magnetic buttons
+ * (fine pointers only). All of it is skipped under reduced motion.
  */
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -65,7 +65,7 @@ if (!reduce) {
   }
 }
 
-/* ---------- Magnetic primary buttons + spotlight (desktop pointers only) ---------- */
+/* ---------- Magnetic primary buttons (desktop pointers only) ---------- */
 if (finePointer && !reduce) {
   document.querySelectorAll<HTMLElement>("[data-magnetic]").forEach((btn) => {
     btn.addEventListener("pointermove", (e) => {
@@ -75,12 +75,5 @@ if (finePointer && !reduce) {
       btn.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
     });
     btn.addEventListener("pointerleave", () => { btn.style.translate = ""; });
-  });
-  document.querySelectorAll<HTMLElement>("[data-spotlight]").forEach((el) => {
-    el.addEventListener("pointermove", (e) => {
-      const r = el.getBoundingClientRect();
-      el.style.setProperty("--mx", `${e.clientX - r.left}px`);
-      el.style.setProperty("--my", `${e.clientY - r.top}px`);
-    });
   });
 }

@@ -40,4 +40,4 @@ On phones the site behaves like an installed app:
 - Card rails (process, projects, testimonials) use horizontal scroll-snap instead of stacking into very long columns.
 - The site installs as a PWA and has a designed offline page.
 
-On desktop (1024px and up) the bottom bar disappears and the layout expands: a header that turns from transparent to solid over the hero, a Services mega-menu, an orange Get a Quote button, wider grids, and hover affordances (card lift, magnetic primary buttons, cursor spotlight on dark bands). These hover effects are never needed to use the site.
+On desktop (1024px and up) the bottom bar disappears and the layout expands: a header that turns from transparent to solid over the hero, a Services mega-menu, an orange Get a Quote button, wider grids, and hover affordances (card lift, magnetic primary buttons). These hover effects are never needed to use the site.

@@ -1,8 +1,11 @@
 ---
-/** Final call to action: photo, blueprint grid, cursor spotlight (desktop). */
+/**
+ * Closing section: one place for both ways in. Planned work goes to the quote form (the only
+ * orange action); a breakdown goes straight to the 24/7 line.
+ */
 import Icon from "./Icon.astro";
-import { ctaPhoto, unsplash } from "../data/stock";
-import { site } from "../site.config";
+import { ctaPhoto, unsplash, srcset } from "../data/stock";
+import { site, whatsappLink } from "../site.config";
 
 interface Props {
   title?: string;
@@ -12,37 +15,73 @@ interface Props {
 }
 const {
   title = "Tell us about your vessel",
-  text = "Four short steps: the vessel, the work, the details and how to reach you. We reply with a scope and price, usually within one working day.",
+  text = "Send the details once. We reply with a scope and price, usually within one working day.",
   href = "/quote/",
   label = "Start a quote",
 } = Astro.props;
+
+/** The first four steps of the quote form (src/pages/quote.astro). */
+const steps = ["Vessel", "Service", "Details", "Contact"];
 ---
 
-<section class="cta section--deep grain" aria-labelledby="cta-h" data-spotlight>
-  <img class="cta__img" src={unsplash(ctaPhoto.id, 1600, 900)} alt="" width="1600" height="900" loading="lazy" decoding="async" data-parallax="0.06" />
-  <div class="cta__grid blueprint" aria-hidden="true"></div>
-  <div class="page cta__inner">
-    <h2 id="cta-h" data-reveal>{title}</h2>
-    <p data-reveal style="--i:1">{text}</p>
-    <div class="cta__actions" data-reveal style="--i:2">
-      <a class="btn btn--primary btn--lg" href={href} data-magnetic>{label}<Icon name="arrow-right" /></a>
-      <a class="btn btn--secondary btn--lg" href={`tel:${site.contact.phoneLink}`}><Icon name="phone" />{site.contact.phoneDisplay}</a>
+<section class="closing section--deep grain" aria-labelledby="cta-h" data-closing>
+  <img class="closing__img" src={unsplash(ctaPhoto.id, 1600, 900)} srcset={srcset(ctaPhoto.id, [800, 1600, 2400, 3200], 16 / 9)} sizes="100vw" alt="" width="1600" height="900" loading="lazy" decoding="async" data-parallax="0.06" />
+  <div class="page closing__grid">
+    <div class="closing__quote" data-reveal>
+      <h2 id="cta-h">{title}</h2>
+      <p class="closing__text">{text}</p>
+      <ol class="closing__steps" role="list" aria-label="Quote form steps">
+        {steps.map((s, i) => <li><span aria-hidden="true">{i + 1}</span>{s}</li>)}
+      </ol>
+      <a class="btn btn--primary btn--lg" href={href} data-magnetic>{label}</a>
+    </div>
+
+    <div class="urgent" data-reveal style="--i:1">
+      <h3 class="urgent__h"><span class="urgent__dot" aria-hidden="true"></span>Breakdown on board?</h3>
+      <p>An engineer answers at any hour and can mobilise a team to the berth or anchorage.</p>
+      <a class="urgent__call" href={`tel:${site.contact.emergencyLink}`}>
+        <span class="urgent__icon" aria-hidden="true"><Icon name="phone" /></span>
+        <span>
+          <span class="urgent__label">Call the 24/7 line</span>
+          <span class="urgent__number">{site.contact.emergencyDisplay}</span>
+        </span>
+      </a>
+      <a class="btn btn--secondary urgent__wa" href={whatsappLink("URGENT: breakdown on board. Vessel: ")} target="_blank" rel="noopener"><Icon name="whatsapp" />Message on WhatsApp</a>
     </div>
   </div>
 </section>
 
 <style>
-  .cta { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(5rem, 3rem + 8vw, 9rem); }
-  .cta__img { position: absolute; inset: -8% 0; inline-size: 100%; block-size: 116%; object-fit: cover; z-index: -2; opacity: 0.35; }
-  .cta::before {
+  .closing { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(4.5rem, 3rem + 6vw, 8rem); }
+  .closing__img { position: absolute; inset: -8% 0; inline-size: 100%; block-size: 116%; object-fit: cover; z-index: -2; opacity: 0.4; }
+  .closing::before {
     content: ""; position: absolute; inset: 0; z-index: -1;
-    background:
-      radial-gradient(600px circle at var(--mx, 70%) var(--my, 40%), rgb(255 107 26 / 0.14), transparent 60%),
-      linear-gradient(90deg, var(--navy-950) 20%, rgb(5 11 22 / 0.6));
+    background: linear-gradient(90deg, var(--navy-950), rgb(5 11 22 / 0.85) 40%, rgb(5 11 22 / 0.55));
   }
-  .cta__grid { position: absolute; inset: 0; z-index: -1; mask-image: linear-gradient(90deg, #000, transparent 70%); }
-  .cta__inner { position: relative; z-index: 2; }
-  .cta h2 { color: var(--white); font-size: var(--t-2xl); max-width: 14ch; margin-block-end: 1.25rem; }
-  .cta p { max-width: 50ch; font-size: var(--t-md); color: #d4deea; margin-block-end: 2.25rem; }
-  .cta__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .closing__grid { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; align-items: center; }
+  @media (min-width: 1024px) { .closing__grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr); gap: 6rem; } }
+
+  .closing h2 { color: var(--white); font-size: var(--t-2xl); max-width: 14ch; margin-block-end: 1.25rem; }
+  .closing__text { max-width: 46ch; font-size: var(--t-md); color: var(--steel-300); margin-block-end: 2rem; }
+  .closing__steps { list-style: none; margin: 0 0 2.25rem; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; max-width: 34rem; }
+  @media (min-width: 640px) { .closing__steps { grid-template-columns: repeat(4, 1fr); } }
+  .closing__steps li { display: flex; align-items: baseline; gap: 0.5rem; padding-block-start: 0.75rem; border-block-start: 1px solid var(--line-strong); color: var(--white); font-size: var(--t-sm); font-weight: 500; }
+  .closing__steps span { color: var(--steel-300); font-variant-numeric: tabular-nums; }
+
+  .urgent { padding: clamp(1.5rem, 1rem + 1.5vw, 2.25rem); border: 1px solid var(--line); border-radius: var(--r-lg); background: rgb(16 35 63 / 0.72); backdrop-filter: blur(14px); }
+  .urgent__h { display: flex; align-items: center; gap: 0.75rem; color: var(--white); margin-block-end: 0.6rem; }
+  .urgent__dot { position: relative; flex: none; inline-size: 0.625rem; block-size: 0.625rem; border-radius: 50%; background: var(--accent); }
+  .urgent__dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--accent); animation: ping 2.4s var(--ease) infinite; }
+  @keyframes ping { from { scale: 1; opacity: 0.8; } to { scale: 2.6; opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .urgent__dot::after { animation: none; } }
+  .urgent p { color: var(--steel-300); margin-block-end: 1.5rem; }
+  .urgent__call { display: flex; align-items: center; gap: 1rem; padding-block: 1.25rem; border-block: 1px solid var(--line); text-decoration: none; color: var(--white); }
+  .urgent__call:hover { color: var(--white); }
+  .urgent__icon { flex: none; inline-size: 3.25rem; block-size: 3.25rem; border-radius: 50%; display: grid; place-items: center; background: var(--white); color: var(--navy-950); transition: scale var(--d-fast) var(--ease); }
+  .urgent__call:hover .urgent__icon { scale: 1.08; }
+  .urgent__icon :global(svg) { inline-size: 1.375rem; block-size: 1.375rem; }
+  .urgent__label { display: block; font-size: var(--t-sm); color: var(--steel-300); }
+  .urgent__number { display: block; font-size: var(--t-xl); font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  @media (max-width: 479px) { .urgent__number { font-size: 6.4vw; } .urgent__call { gap: 0.75rem; } .urgent__icon { inline-size: 2.75rem; block-size: 2.75rem; } }
+  .urgent__wa { inline-size: 100%; margin-block-start: 1.25rem; }
 </style>
